@@ -67,6 +67,15 @@ input{font:inherit;font-size:24px;padding:12px;border-radius:14px;border:3px sol
 .conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .tip{margin-top:8px;font-size:15px;opacity:.75}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{flex:1 1 calc(50% - 8px);min-width:120px;padding:10px 8px;border:2px solid var(--key);border-radius:14px;background:var(--card);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}
+.chip small{display:block;font-weight:400;font-size:12px;opacity:.75}.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}.chip[disabled]{opacity:.45}
+.tbar{height:14px;width:100%;background:var(--key);border-radius:10px;overflow:hidden;margin-bottom:12px}.tbar i{display:block;height:100%;width:100%;background:var(--good);transition:width .1s linear}
+.tq{font-size:64px;font-weight:700;margin:8px 0;letter-spacing:2px}
+#tans{min-height:80px;border:3px solid var(--accent);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:700;letter-spacing:4px}
+#tans.good{border-color:var(--good);color:var(--good)}#tans.bad{border-color:var(--bad);color:var(--bad)}#tans .hint{font-size:18px;letter-spacing:0;opacity:.6;font-weight:400}
+.cg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}.cg button{width:48px;height:48px;border-radius:12px;border:0;background:var(--key);color:var(--keyink);font-size:20px;font-weight:700;cursor:pointer}.cg button.on{background:var(--accent);color:#fff}
+.fl{font-size:26px;text-align:left;padding:4px 0;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -103,11 +112,11 @@ function badgeHTML(t,m,l,sm){return '<div class="badge t'+t+(sm?' sm':'')+'"><di
 function trophies(){
  var h='<h1>My trophies 🏆</h1><div class="card">';
  for(var k in MODS){h+='<h2>Module '+k+' · '+MODS[k].n+'</h2><div class="trow">';for(var i=0;i<NL;i++){var t=S.badges[k+i]||0;h+='<div>'+badgeHTML(t,k,i,true)+'<small>'+(t?TN[t]:'Level '+(i+1))+'</small></div>';}h+='</div>';}
- app.innerHTML=h+'<p style="opacity:.75">Bronze: 20–22 correct · Silver: 23–24 · Gold: all 25</p></div><button class="btn alt" id="bk">◀ Back</button>';
+ h+=ttTrophies();app.innerHTML=h+'<p style="opacity:.75">Bronze: 20–22 correct · Silver: 23–24 · Gold: all 25</p></div><button class="btn alt" id="bk">◀ Back</button>';
  document.getElementById("bk").onclick=home;
 }
-function blank(){return {name:"",prog:{A:1,B:1,C:1},best:{},plays:[],wrong:[],badges:{},sess:{},mute:false};}
-function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.prog){d.badges=d.badges||{};d.sess=d.sess||{};return d;}}catch(e){}return blank();}
+function blank(){return {name:"",prog:{A:1,B:1,C:1},best:{},plays:[],wrong:[],badges:{},sess:{},tt:ttBlank(),mute:false};}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.prog){d.badges=d.badges||{};d.sess=d.sess||{};d.tt=d.tt||ttBlank();return d;}}catch(e){}return blank();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function r(a,b){return a+Math.floor(Math.random()*(b-a+1));}
@@ -143,10 +152,10 @@ function home(){
  if(!S.name)return welcome();
  var h='<h1>Hello, '+esc(S.name)+'! 👋</h1><p class="sub">Pick a module to practise.</p><div style="width:100%">';
  for(var k in MODS){h+='<button class="mod" data-m="'+k+'"><span class="l">'+MODS[k].s+'</span><span><b>Module '+k+' · '+MODS[k].n+'</b>Level '+Math.min(S.prog[k],NL)+' of '+NL+' unlocked'+(hasSess(k)?' · ▶ round in progress':'')+'</span></button>';}
- h+='</div><div class="foot"><button class="btn alt sm" id="tr">🏆 Trophies</button> <button class="btn alt sm" id="mu">'+(S.mute?'🔇':'🔊')+'</button> <button class="btn alt sm" id="mm">'+(S.nomusic?'🔕':'🎵')+'</button> <button class="btn alt sm" id="par">👨‍👩‍👧 Parent area</button></div>';
+ h+='<button class="mod" id="ttb" style="background:#e8590c"><span class="l">⏱</span><span><b>Times tables · timed</b>'+ttSummary()+'</span></button></div><div class="foot"><button class="btn alt sm" id="tr">🏆 Trophies</button> <button class="btn alt sm" id="mu">'+(S.mute?'🔇':'🔊')+'</button> <button class="btn alt sm" id="mm">'+(S.nomusic?'🔕':'🎵')+'</button> <button class="btn alt sm" id="par">👨‍👩‍👧 Parent area</button></div>';
  app.innerHTML=h;
  app.querySelectorAll(".mod").forEach(function(b){b.onclick=function(){levels(b.dataset.m);};});
- document.getElementById("par").onclick=gate;document.getElementById("tr").onclick=trophies;document.getElementById("mm").onclick=function(){S.nomusic=!S.nomusic;save();musicSync();home();};document.getElementById("mu").onclick=function(){S.mute=!S.mute;save();home();if(!S.mute)sfx("ok");};
+ document.getElementById("par").onclick=gate;document.getElementById("ttb").onclick=ttHome;document.getElementById("tr").onclick=trophies;document.getElementById("mm").onclick=function(){S.nomusic=!S.nomusic;save();musicSync();home();};document.getElementById("mu").onclick=function(){S.mute=!S.mute;save();home();if(!S.mute)sfx("ok");};
 }
 function levels(m){
  mod=m;var h='<h1>Module '+m+' · '+MODS[m].n+'</h1><p class="sub">Score '+PASS+' or more out of '+TOTAL+' to unlock the next level.</p><div class="card" style="padding:10px 16px">';
@@ -229,12 +238,140 @@ function parent(){
  var p=S.plays.slice().reverse().slice(0,8);
  if(!p.length)h+='<p>Nothing yet.</p>';
  p.forEach(function(x){h+='<div class="wr">Module '+x.m+' · Level '+x.l+': <b>'+x.s+'/'+TOTAL+'</b> <em>· '+fmt(x.t)+'</em></div>';});
- h+='</div><div class="card"><button class="btn alt sm" id="cn">Change name</button> <button class="btn alt sm" id="rs">Reset all progress</button></div><button class="btn alt" id="bk">◀ Back</button>';
- app.innerHTML=h;resetArm=false;
+ h+='</div>'+ttParent()+'<div class="card"><button class="btn alt sm" id="cn">Change name</button> <button class="btn alt sm" id="rs">Reset all progress</button></div><button class="btn alt" id="bk">◀ Back</button>';
+ app.innerHTML=h;resetArm=false;var ua=document.getElementById("ua");if(ua)ua.onclick=function(){S.tt.unl.i=S.tt.unl.f=true;save();this.textContent="All speeds unlocked";};
  document.getElementById("bk").onclick=home;
  document.getElementById("cn").onclick=function(){S.name="";save();welcome();};
  document.getElementById("rs").onclick=function(){var b=this;if(!resetArm){resetArm=true;b.textContent="Tap again to confirm";b.style.background="var(--bad)";b.style.color="#fff";}else{S=blank();save();welcome();}};
 }
+/* ---------- times tables (timed) ---------- */
+var TT_L=[{t:[1,2,5,10],n:20,d:"Tables 1, 2, 5 and 10"},{t:[1,2,3,4,5,10],n:25,d:"Adds the 3 and 4 tables"},{t:[1,2,3,4,5,8,10],n:30,d:"Adds the 8 table"},{t:[1,2,3,4,5,6,7,8,9,10],n:35,d:"Adds the 6, 7 and 9 tables"},{t:[1,2,3,4,5,6,7,8,9,10,11,12],n:40,d:"Adds 11 and 12: every table from 1 to 12"}];
+var TT_S={b:20,i:12,f:8},TT_N={p:"🌱 Practice",b:"🐢 Turtle",i:"🐰 Rabbit",f:"🐆 Cheetah"};
+var ttq=[],ttqi=0,ttsc=0,ttw=[],tts="b",ttl=0,ttkind="n",tte="",ttlock=false,ttT=null,ttTO=null,ttSt=0,ttPause=0,ttLimit=0,ttOn=false,ttct=2;
+function ge(i){return document.getElementById(i);}
+function ttBlank(){return {unl:{b:true,i:false,f:false},prog:{b:1,i:1,f:1},best:{},badges:{},facts:{},speed:"b"};}
+function ttSk(sp,L){return "T"+sp+L;}
+function ttHas(){var sp,L,x;for(sp in {p:1,b:1,i:1,f:1})for(L=0;L<5;L++){x=S.sess[ttSk(sp,L)];if(x&&x.qs&&x.qi<x.qs.length)return true;}return false;}
+function ttTricky(tb){var o=[],k,f,p;for(k in S.tt.facts){f=S.tt.facts[k];if(f.w>0){p=k.split("x");if(!tb||tb.indexOf(+p[0])>=0||tb.indexOf(+p[1])>=0)o.push([+p[0],+p[1],f.w]);}}o.sort(function(x,y){return y[2]-x[2];});return o;}
+function ttRec(a,b,ok){var k=Math.min(a,b)+"x"+Math.max(a,b),f=S.tt.facts[k]=S.tt.facts[k]||{n:0,w:0,c:0};f.n++;if(ok){f.c++;f.w=Math.max(0,f.w-1);}else f.w++;}
+function ttMake(L,n){var tb=TT_L[L].t,pr=L?TT_L[L-1].t:[],nw=tb.filter(function(x){return pr.indexOf(x)<0;}),tr=ttTricky(tb),out=[],seen={},k=0,a,b,key,f;
+ while(out.length<n&&k++<900){
+  if(tr.length&&Math.random()<.2){f=pick(tr);a=f[0];b=f[1];}else{a=(nw.length&&Math.random()<.5)?pick(nw):pick(tb);b=r(2,12);}
+  key=Math.min(a,b)+"x"+Math.max(a,b);if(seen[key]&&k<700)continue;seen[key]=1;
+  out.push(Math.random()<.5?[a,b]:[b,a]);}
+ return out;}
+function ttExit(){clearInterval(ttT);clearTimeout(ttTO);ttT=null;ttOn=false;}
+function ttSummary(){return 'Tables 1–12 · 5 levels · choose your speed'+(ttHas()?' · ▶ round in progress':'');}
+function ttHome(){
+ ttExit();var sp=S.tt.speed,h,L,ok,ss,best,md,ip,key,lock,nt=ttTricky(null).length;
+ if(!(sp==="p"||S.tt.unl[sp]))sp=S.tt.speed="b";
+ h='<h1>⏱ Times tables</h1><p class="sub">Pick a speed, then a level. Each level adds new tables.</p><div class="card" style="padding:12px"><div class="chips">';
+ ["p","b","i","f"].forEach(function(k){var u=k==="p"||S.tt.unl[k];h+='<button class="chip'+(sp===k?' on':'')+'" data-s="'+k+'"'+(u?'':' disabled')+'>'+(u?'':'🔒 ')+TT_N[k]+'<small>'+(k==="p"?'no timer':TT_S[k]+' seconds')+'</small></button>';});
+ h+='</div><p class="sub" style="margin:8px 0 0;font-size:13px">'+(sp==="p"?'Practice has no timer and no medals. A great way to learn the facts first.':'Pass all 5 levels at a speed (90%) to unlock the next speed.')+'</p></div>';
+ key=sp==="p"?"b":sp;lock=S.tt.prog[key];
+ h+='<div class="card" style="padding:8px 14px">';
+ for(L=0;L<5;L++){ok=L<lock;ss=S.sess[ttSk(sp,L)];best=S.tt.best[sp+L];md=S.tt.badges[sp+L]||0;ip=ss&&ss.qs&&ss.qi<ss.qs.length;
+  h+='<button class="lvl" data-l="'+L+'"'+(ok?'':' disabled')+'><b>'+(ok?'':'🔒 ')+'Level '+(L+1)+(ip?'<small>▶ Continue ('+ss.qi+'/'+ss.qs.length+')</small>':(best!=null&&sp!=="p")?'<small>'+MED[md]+' Best '+best+'%</small>':'<small>'+TT_L[L].n+' questions</small>')+'</b>'+TT_L[L].d+'</button>'+(ip?'<button class="btn alt sm rs" data-l="'+L+'" style="margin:0 0 8px">↺ Start this level again</button>':'');}
+ h+='</div><button class="btn alt" id="tc">📖 Look at the tables</button> <button class="btn alt" id="tf"'+(nt?'':' disabled style="opacity:.5"')+'>🎯 Practise my tricky facts'+(nt?' ('+nt+')':'')+'</button><br><button class="btn alt" id="bk">🏠 Home</button>';
+ app.innerHTML=h;
+ app.querySelectorAll(".chip").forEach(function(b){b.onclick=function(){S.tt.speed=b.dataset.s;save();ttHome();};});
+ app.querySelectorAll(".lvl").forEach(function(b){b.onclick=function(){ttStartL(+b.dataset.l,false);};});
+ app.querySelectorAll(".rs").forEach(function(b){b.onclick=function(){ttStartL(+b.dataset.l,true);};});
+ ge("tc").onclick=ttChart;ge("tf").onclick=function(){if(nt)ttTrickyStart();};ge("bk").onclick=home;
+}
+function ttChart(){
+ var h='<h1>📖 The tables</h1><p class="sub">Tap a table and read it out loud before you play.</p><div class="card"><div class="cg">',i;
+ for(i=1;i<=12;i++)h+='<button data-t="'+i+'"'+(i===ttct?' class="on"':'')+'>'+i+'</button>';
+ h+='</div>';for(i=1;i<=12;i++)h+='<div class="fl">'+ttct+' × '+i+' = <b>'+ttct*i+'</b></div>';
+ app.innerHTML=h+'</div><button class="btn alt" id="bk">◀ Back</button>';
+ app.querySelectorAll(".cg button").forEach(function(b){b.onclick=function(){ttct=+b.dataset.t;ttChart();};});
+ ge("bk").onclick=ttHome;
+}
+function ttStartL(L,fresh){
+ var sp=S.tt.speed,x=S.sess[ttSk(sp,L)];streak=0;ttkind="n";tts=sp;ttl=L;
+ if(!fresh&&x&&x.tt&&x.qs&&x.qs.length){ttq=x.qs;ttqi=x.qi;ttsc=x.sc;ttw=x.w||[];if(ttqi>=ttq.length){ttFinish();return;}ttDraw();return;}
+ ttq=ttMake(L,TT_L[L].n);ttqi=0;ttsc=0;ttw=[];ttDraw();
+}
+function ttTrickyStart(){
+ var fs=ttTricky(null),q=[],i=0,f;if(!fs.length)return;
+ while(q.length<Math.min(15,Math.max(8,fs.length*2))){f=fs[i++%fs.length];q.push(Math.random()<.5?[f[0],f[1]]:[f[1],f[0]]);}
+ streak=0;ttkind="x";tts=S.tt.speed;ttl=0;ttq=q;ttqi=0;ttsc=0;ttw=[];ttDraw();
+}
+function ttSave(qi){if(ttkind==="n"){S.sess[ttSk(tts,ttl)]={tt:1,qs:ttq,qi:qi,sc:ttsc,w:ttw};}save();}
+function ttDraw(){
+ var q=ttq[ttqi],n=ttq.length,sp=tts,timed=sp!=="p",h;tte="";ttlock=false;ttOn=true;clearInterval(ttT);clearTimeout(ttTO);
+ h='<div class="top"><button class="btn alt sm" id="hm">🏠 Home</button><span>⭐ '+ttsc+' <button class="btn alt sm" id="mt" style="padding:2px 8px">'+(S.mute?'🔇':'🔊')+'</button> <button class="btn alt sm" id="mm2" style="padding:2px 8px">'+(S.nomusic?'🔕':'🎵')+'</button></span></div>'+
+ '<div class="bar"><i style="width:'+(ttqi/n*100)+'%"></i></div>'+(timed?'<div class="tbar"><i id="tb"></i></div>':'')+
+ '<div class="card"><div>'+(ttkind==="x"?'Tricky facts':'Level '+(ttl+1))+' · '+TT_N[sp]+(timed?' · '+TT_S[sp]+' seconds each':'')+' · Question '+(ttqi+1)+' of '+n+'</div><div class="tq">'+q[0]+' × '+q[1]+' = ?</div><div id="tans"><span class="hint">type the answer</span></div><div id="msg"></div><div class="tip">Type the number as normal this time, from left to right</div></div>'+
+ '<div id="pad" class="show">'+[1,2,3,4,5,6,7,8,9].map(function(k){return '<button data-k="'+k+'">'+k+'</button>';}).join("")+'<button class="back" data-k="b">⌫</button><button data-k="0">0</button><button class="enter" data-k="e">Enter</button></div>';
+ app.innerHTML=h;
+ app.querySelectorAll("#pad button").forEach(function(b){b.onclick=function(){ttKeyPress(b.dataset.k);};});
+ ge("hm").onclick=function(){ttExit();home();};
+ ge("mm2").onclick=function(){S.nomusic=!S.nomusic;save();this.textContent=S.nomusic?"🔕":"🎵";musicSync();};
+ ge("mt").onclick=function(){S.mute=!S.mute;save();this.textContent=S.mute?"🔇":"🔊";};
+ ttSave(ttqi);
+ if(timed){ttLimit=TT_S[sp]*1000;ttSt=Date.now();ttPause=0;ttT=setInterval(ttTick,100);}
+}
+function ttTick(){
+ if(document.hidden||ttlock)return;
+ var e=Date.now()-ttSt,f=1-e/ttLimit,b=ge("tb");
+ if(b){b.style.width=Math.max(0,f*100)+"%";b.style.background=f>.4?"var(--good)":f>.2?"#f5a623":"#ff8a4c";}
+ if(e>=ttLimit)ttAnswer(null);
+}
+function ttKeyPress(k){
+ if(ttlock)return;var a=ge("tans");
+ if(k==="b")tte=tte.slice(0,-1);
+ else if(k==="e"){if(tte!=="")ttAnswer(+tte);return;}
+ else if(tte.length<3){tte+=k;sfx("key");}
+ a.innerHTML=tte?tte:'<span class="hint">type the answer</span>';
+}
+function ttAnswer(v){
+ ttlock=true;clearInterval(ttT);ttT=null;
+ var q=ttq[ttqi],ans=q[0]*q[1],ok=(v===ans),m=ge("msg"),a=ge("tans");
+ ttRec(q[0],q[1],ok);
+ if(ok){ttsc++;streak++;sfx("ok");a.classList.add("good","pop");m.style.color="var(--good)";m.textContent=pick(["Brilliant","Well done","Great job","Spot on","Super"])+(S.name?", "+S.name:"")+"!"+(streak>=3?" 🔥 "+streak+" in a row!":"");}
+ else{streak=0;sfx("no");a.classList.add("bad","shake");m.style.color="var(--bad)";m.textContent=(v===null?"Time is up! ":"Not quite. ")+q[0]+" × "+q[1]+" = "+ans;ttw.push({q:q[0]+" × "+q[1],c:ans,u:v===null?"no answer":v,t:Date.now(),sp:tts});}
+ ttSave(ttqi+1);
+ ttTO=setTimeout(ttNext,ok?700:2200);
+}
+function ttNext(){clearTimeout(ttTO);ttqi++;ttqi<ttq.length?ttDraw():ttFinish();}
+function ttSpeedUnlock(sp){var order=["b","i","f"],i=order.indexOf(sp),L,all=true;if(i<0||i>1)return "";for(L=0;L<5;L++)if((S.tt.best[sp+L]||0)<90)all=false;if(all&&!S.tt.unl[order[i+1]]){S.tt.unl[order[i+1]]=true;return order[i+1];}return "";}
+function ttFinish(){
+ ttExit();
+ var n=ttq.length,pc=Math.round(100*ttsc/n),sp=tts,timed=sp!=="p"&&ttkind==="n",need=Math.ceil(.9*n),pass=timed&&ttsc>=need,tier=0,old=0,bk=sp+ttl,nu="",h='<div class="card" style="margin-top:26px">';
+ if(ttkind==="n")delete S.sess[ttSk(sp,ttl)];
+ if(timed){
+  if(S.tt.best[bk]==null||pc>S.tt.best[bk])S.tt.best[bk]=pc;
+  if(pass){tier=ttsc>=n?3:pc>=95?2:1;old=S.tt.badges[bk]||0;if(tier>old)S.tt.badges[bk]=tier;if(ttl<4&&S.tt.prog[sp]<ttl+2)S.tt.prog[sp]=ttl+2;nu=ttSpeedUnlock(sp);}
+ }
+ save();
+ h+=(pass?badgeHTML(tier,"×",ttl)+'<div class="bn">'+TN[tier]+' badge'+(tier>old?' · NEW!':'')+'</div>':'<div class="big">'+(timed?'💪':'⏱')+'</div>')+'<h1>'+ttsc+' out of '+n+'</h1>';
+ if(pass){h+='<p>Amazing'+nm()+'! '+(ttl<4?'Level '+(ttl+2)+' is now open.':'You have finished every level at '+TT_N[sp]+' speed!')+'</p>';if(nu)h+='<p><b>'+TT_N[nu]+' speed is unlocked!</b> 🎉</p>';}
+ else if(timed)h+='<p>Nearly there'+nm()+'. You need '+need+' out of '+n+' (90%) to move on. Have another go!</p>';
+ else h+='<p>'+(ttkind==="x"?'Well done for practising your tricky facts':'Nice practice')+nm()+'! Practice rounds do not give badges.</p>';
+ if(pass&&ttl<4)h+='<button class="btn" id="nx">Next level ▶</button><br>';
+ h+='<button class="btn alt" id="rt">Play again</button><br><button class="btn alt" id="tm">Times tables menu</button><br><button class="btn alt" id="mn">🏠 Home</button></div>';
+ app.innerHTML=h;
+ if(timed){if(pass){sfx("win");setTimeout(confetti,200);}else sfx("lose");}else sfx("win");
+ if(ge("nx"))ge("nx").onclick=function(){ttStartL(ttl+1,false);};
+ ge("rt").onclick=function(){ttkind==="x"?ttTrickyStart():ttStartL(ttl,true);};
+ ge("tm").onclick=ttHome;ge("mn").onclick=home;
+}
+function ttTrophies(){
+ var h='<h2>⏱ Times tables</h2><p style="opacity:.75;margin:0 0 6px;font-size:13px">Bronze 90% · Silver 95% · Gold 100%</p>',sp,L,t;
+ ["b","i","f"].forEach(function(sp){h+='<h3 style="margin:8px 0 2px;font-size:16px">'+TT_N[sp]+' · '+TT_S[sp]+' seconds</h3><div class="trow">';for(L=0;L<5;L++){t=S.tt.badges[sp+L]||0;h+='<div>'+badgeHTML(t,"×",L,true)+'<small>'+(t?TN[t]:'Level '+(L+1))+'</small></div>';}h+='</div>';});
+ return h;
+}
+function ttParent(){
+ var h='<div class="card"><h2>⏱ Times tables</h2><table class="tbl"><tr><th></th><th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th></tr>',L,b,f=ttTricky(null).slice(0,10);
+ ["b","i","f"].forEach(function(sp){h+='<tr><th>'+TT_N[sp]+' '+TT_S[sp]+'s</th>';for(L=0;L<5;L++){b=S.tt.best[sp+L];h+='<td>'+(b!=null?b+'%':(S.tt.unl[sp]&&L<S.tt.prog[sp]?'–':'🔒'))+'</td>';}h+='</tr>';});
+ h+='</table><h3 style="margin:12px 0 4px">Tricky facts</h3>';
+ h+=f.length?f.map(function(x){return '<div class="wr"><b>'+x[0]+' × '+x[1]+' = '+x[0]*x[1]+'</b> <em>· needs more practice</em></div>';}).join(''):'<p>None yet. Facts she misses, or runs out of time on, appear here.</p>';
+ return h+'<p style="font-size:13px;opacity:.75">Pass all 5 levels at a speed (90%) to unlock the next speed.</p><button class="btn alt sm" id="ua">'+(S.tt.unl.i&&S.tt.unl.f?'All speeds unlocked':'Unlock all speeds now')+'</button></div>';
+}
+document.addEventListener("keydown",function(e){if(!ttOn||ttlock)return;var k=e.key;if(/^[0-9]$/.test(k))ttKeyPress(k);else if(k==="Backspace")ttKeyPress("b");else if(k==="Enter")ttKeyPress("e");});
+document.addEventListener("visibilitychange",function(){if(!ttOn||!ttT)return;if(document.hidden)ttPause=Date.now();else if(ttPause){ttSt+=Date.now()-ttPause;ttPause=0;}});
+
 home();
 </script>
 </body>
