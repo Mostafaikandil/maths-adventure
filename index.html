@@ -76,6 +76,9 @@ input{font:inherit;font-size:24px;padding:12px;border-radius:14px;border:3px sol
 #tans.good{border-color:var(--good);color:var(--good)}#tans.bad{border-color:var(--bad);color:var(--bad)}#tans .hint{font-size:18px;letter-spacing:0;opacity:.6;font-weight:400}
 .cg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}.cg button{width:48px;height:48px;border-radius:12px;border:0;background:var(--key);color:var(--keyink);font-size:20px;font-weight:700;cursor:pointer}.cg button.on{background:var(--accent);color:#fff}
 .fl{font-size:26px;text-align:left;padding:4px 0;font-variant-numeric:tabular-nums}
+.stq{font-size:22px;line-height:1.45;text-align:left;margin:8px 0 14px}.stt{font-weight:700;color:var(--accent);margin-top:8px;text-align:left}
+.menu{background:var(--key);color:var(--keyink);border-radius:12px;padding:8px 12px;margin:6px 0 12px;font-size:16px}
+.tally{margin:8px auto 12px;border-collapse:collapse}.tally td{padding:4px 12px;border:1px solid var(--key);text-align:left}
 </style>
 </head>
 <body>
@@ -112,11 +115,11 @@ function badgeHTML(t,m,l,sm){return '<div class="badge t'+t+(sm?' sm':'')+'"><di
 function trophies(){
  var h='<h1>My trophies 🏆</h1><div class="card">';
  for(var k in MODS){h+='<h2>Module '+k+' · '+MODS[k].n+'</h2><div class="trow">';for(var i=0;i<NL;i++){var t=S.badges[k+i]||0;h+='<div>'+badgeHTML(t,k,i,true)+'<small>'+(t?TN[t]:'Level '+(i+1))+'</small></div>';}h+='</div>';}
- h+=ttTrophies();app.innerHTML=h+'<p style="opacity:.75">Bronze: 20–22 correct · Silver: 23–24 · Gold: all 25</p></div><button class="btn alt" id="bk">◀ Back</button>';
+ h+=ttTrophies()+stTrophies();app.innerHTML=h+'<p style="opacity:.75">Bronze: 20–22 correct · Silver: 23–24 · Gold: all 25</p></div><button class="btn alt" id="bk">◀ Back</button>';
  document.getElementById("bk").onclick=home;
 }
-function blank(){return {name:"",prog:{A:1,B:1,C:1},best:{},plays:[],wrong:[],badges:{},sess:{},tt:ttBlank(),mute:false};}
-function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.prog){d.badges=d.badges||{};d.sess=d.sess||{};d.tt=d.tt||ttBlank();return d;}}catch(e){}return blank();}
+function blank(){return {name:"",prog:{A:1,B:1,C:1},best:{},plays:[],wrong:[],badges:{},sess:{},tt:ttBlank(),st:stBlank(),mute:false};}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.prog){d.badges=d.badges||{};d.sess=d.sess||{};d.tt=d.tt||ttBlank();d.st=d.st||stBlank();return d;}}catch(e){}return blank();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function r(a,b){return a+Math.floor(Math.random()*(b-a+1));}
@@ -152,10 +155,10 @@ function home(){
  if(!S.name)return welcome();
  var h='<h1>Hello, '+esc(S.name)+'! 👋</h1><p class="sub">Pick a module to practise.</p><div style="width:100%">';
  for(var k in MODS){h+='<button class="mod" data-m="'+k+'"><span class="l">'+MODS[k].s+'</span><span><b>Module '+k+' · '+MODS[k].n+'</b>Level '+Math.min(S.prog[k],NL)+' of '+NL+' unlocked'+(hasSess(k)?' · ▶ round in progress':'')+'</span></button>';}
- h+='<button class="mod" id="ttb" style="background:#e8590c"><span class="l">⏱</span><span><b>Times tables · timed</b>'+ttSummary()+'</span></button></div><div class="foot"><button class="btn alt sm" id="tr">🏆 Trophies</button> <button class="btn alt sm" id="mu">'+(S.mute?'🔇':'🔊')+'</button> <button class="btn alt sm" id="mm">'+(S.nomusic?'🔕':'🎵')+'</button> <button class="btn alt sm" id="par">👨‍👩‍👧 Parent area</button></div>';
+ h+='<button class="mod" id="ttb" style="background:#e8590c"><span class="l">⏱</span><span><b>Times tables · timed</b>'+ttSummary()+'</span></button><button class="mod" id="stb" style="background:#2b8a3e"><span class="l">📖</span><span><b>Story problems</b>'+stSummary()+'</span></button></div><div class="foot"><button class="btn alt sm" id="tr">🏆 Trophies</button> <button class="btn alt sm" id="mu">'+(S.mute?'🔇':'🔊')+'</button> <button class="btn alt sm" id="mm">'+(S.nomusic?'🔕':'🎵')+'</button> <button class="btn alt sm" id="par">👨‍👩‍👧 Parent area</button></div>';
  app.innerHTML=h;
  app.querySelectorAll(".mod").forEach(function(b){b.onclick=function(){levels(b.dataset.m);};});
- document.getElementById("par").onclick=gate;document.getElementById("ttb").onclick=ttHome;document.getElementById("tr").onclick=trophies;document.getElementById("mm").onclick=function(){S.nomusic=!S.nomusic;save();musicSync();home();};document.getElementById("mu").onclick=function(){S.mute=!S.mute;save();home();if(!S.mute)sfx("ok");};
+ document.getElementById("par").onclick=gate;document.getElementById("ttb").onclick=ttHome;document.getElementById("stb").onclick=stHome;document.getElementById("tr").onclick=trophies;document.getElementById("mm").onclick=function(){S.nomusic=!S.nomusic;save();musicSync();home();};document.getElementById("mu").onclick=function(){S.mute=!S.mute;save();home();if(!S.mute)sfx("ok");};
 }
 function levels(m){
  mod=m;var h='<h1>Module '+m+' · '+MODS[m].n+'</h1><p class="sub">Score '+PASS+' or more out of '+TOTAL+' to unlock the next level.</p><div class="card" style="padding:10px 16px">';
@@ -238,7 +241,7 @@ function parent(){
  var p=S.plays.slice().reverse().slice(0,8);
  if(!p.length)h+='<p>Nothing yet.</p>';
  p.forEach(function(x){h+='<div class="wr">Module '+x.m+' · Level '+x.l+': <b>'+x.s+'/'+TOTAL+'</b> <em>· '+fmt(x.t)+'</em></div>';});
- h+='</div>'+ttParent()+'<div class="card"><button class="btn alt sm" id="cn">Change name</button> <button class="btn alt sm" id="rs">Reset all progress</button></div><button class="btn alt" id="bk">◀ Back</button>';
+ h+='</div>'+ttParent()+stParent()+'<div class="card"><button class="btn alt sm" id="cn">Change name</button> <button class="btn alt sm" id="rs">Reset all progress</button></div><button class="btn alt" id="bk">◀ Back</button>';
  app.innerHTML=h;resetArm=false;var ua=document.getElementById("ua");if(ua)ua.onclick=function(){S.tt.unl.i=S.tt.unl.f=true;save();this.textContent="All speeds unlocked";};
  document.getElementById("bk").onclick=home;
  document.getElementById("cn").onclick=function(){S.name="";save();welcome();};
@@ -371,6 +374,171 @@ function ttParent(){
 }
 document.addEventListener("keydown",function(e){if(!ttOn||ttlock)return;var k=e.key;if(/^[0-9]$/.test(k))ttKeyPress(k);else if(k==="Backspace")ttKeyPress("b");else if(k==="Enter")ttKeyPress("e");});
 document.addEventListener("visibilitychange",function(){if(!ttOn||!ttT)return;if(document.hidden)ttPause=Date.now();else if(ttPause){ttSt+=Date.now()-ttPause;ttPause=0;}});
+
+/* ---------- story problems ---------- */
+var ST_L=[{n:15,t:"Add and take away",d:"One-step stories with 2- and 3-digit numbers"},{n:15,t:"Groups and sharing",d:"Times tables, equal groups and sharing"},{n:15,t:"Money matters",d:"Dollars and cents, prices and change"},{n:16,t:"Estimate and calculate",d:"Estimate by rounding first, then find the exact answer"},{n:15,t:"Think it through",d:"Two-step stories, rounding clues, machines and tally charts"}];
+var ST_NAMES=["Sami","Mia","Pierre","Blessy","Peter","Roden","Milly","Parker","Fatima","Bruno","Ann","Sarah","Adam","Katie","Rajiv","Yuri","Layla","Omar","Noor","Zayd","Hana","Ravi","Lina","Karim","Maya","Tariq","Dina","Ali"];
+var ST_SUB=[["paper cups","box"],["stickers","packet"],["marbles","bag"],["pencils","tin"],["beads","jar"],["balloons","bag"],["stamps","album"]];
+var ST_SUB2=[["chocolate cakes","bakery"],["tickets","cinema"],["bottles of juice","shop"],["ice creams","ice cream van"],["loaves of bread","bakery"]];
+var ST_ADD=[["cupcakes","small pies"],["golden fish","blue fish"],["sheep","goats"],["red balloons","blue balloons"],["apples","pears"],["pens","pencils"],["roses","tulips"],["cats","dogs"]];
+var ST_GRP=[["bananas","bunch","bunches"],["markers","box","boxes"],["eggs","carton","cartons"],["cookies","tray","trays"],["stickers","sheet","sheets"],["sweets","bag","bags"],["pencils","pot","pots"],["flowers","vase","vases"]];
+var ST_SHARE=["sweets","stickers","marbles","grapes","cards","crayons"];
+var ST_BUY=[["football","footballs"],["notebook","notebooks"],["kite","kites"],["toy car","toy cars"],["book","books"]];
+var ST_PAIR=[["pen","eraser"],["ruler","sharpener"],["notebook","pencil"],["storybook","bookmark"],["toy car","sticker"]];
+var ST_MENU=[["Coffee",300],["Tea",200],["Soda",110],["Juice",150],["Sandwich",450],["Cake",250],["Muffin",175]];
+var ST_TALLY=[["Bruno watches the birds at a bird table. He records how many birds come.",["Starling","Blackbird","Blue tit","Green finch","Sparrow"],"birds"],["Layla counts the cars that pass her school in the morning.",["Red","Blue","White","Black","Green"],"cars"],["A fruit stall keeps a tally of the fruit it sells.",["Apples","Bananas","Oranges","Pears","Grapes"],"pieces of fruit"]];
+var stq=[],stqi=0,stsc=0,stw=[],stl=0,ste="",stlock=false,stwait=false,sttmr=null,stOn=false;
+function stBlank(){return {prog:1,best:{},badges:{},wrong:[]};}
+function stHas(){for(var L=0;L<5;L++){var x=S.sess["S"+L];if(x&&x.qs&&x.qi<x.qs.length)return true;}return false;}
+function stSummary(){return 'Learn to solve stories · 5 levels'+(stHas()?' · ▶ round in progress':'');}
+function mny(c){var d=Math.floor(c/100),e=c%100;return "$"+d+(e?"."+(e<10?"0":"")+e:"");}
+function cnt(c){return c+"c";}
+function rd10(x){return Math.round(x/10)*10;}
+function rd100(x){return Math.round(x/100)*100;}
+function menuFig(it){var s='<div class="menu">🍽️ <b>Menu</b> · ';it.forEach(function(x,i){s+=(i?' · ':'')+x[0]+' '+mny(x[1]);});return s+'</div>';}
+function tallySvg(n){var g=Math.floor(n/5),rem=n%5,w=g*34+rem*8+8,s='<svg width="'+w+'" height="26" viewBox="0 0 '+w+' 26" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none">',x=4,i;
+ for(i=0;i<g;i++){s+='<path d="M'+x+' 3v20M'+(x+7)+' 3v20M'+(x+14)+' 3v20M'+(x+21)+' 3v20M'+(x-3)+' 20L'+(x+24)+' 6"/>';x+=34;}
+ for(i=0;i<rem;i++){s+='<path d="M'+x+' 3v20"/>';x+=8;}
+ return s+'</svg>';}
+function tallyFig(labels,counts){var s='<table class="tally">';labels.forEach(function(l,i){s+='<tr><td>'+l+'</td><td>'+tallySvg(counts[i])+'</td></tr>';});return s+'</table>';}
+/* level 1: add and take away */
+function stG1(v){var nm=pick(ST_NAMES),it,a,b,ans,q,sol;if(v===undefined)v=r(0,3);
+ if(v===0){it=pick(ST_SUB);do{a=r(101,199);b=r(3,9);}while(a%10>=b||a%10===0);ans=a-b;
+  q=pick(["There are "+a+" "+it[0]+" in a "+it[1]+". "+nm+" uses "+b+" of them. How many "+it[0]+" are left in the "+it[1]+"?",nm+" has "+a+" "+it[0]+" and gives "+b+" of them away. How many "+it[0]+" does "+nm+" have now?"]);
+  sol=a+" − "+b+" = "+ans+". Take away the ones first: "+a+" − "+(a%10)+" = "+(a-a%10)+", then take away "+(b-a%10)+" more.";}
+ else if(v===1){it=pick(ST_ADD);a=r(120,480);b=r(110,420);ans=a+b;q="A farmer has "+a+" "+it[0]+" and "+b+" "+it[1]+". How many animals or things does the farmer have altogether?";
+  q=nm+" has "+a+" "+it[0]+" and "+b+" "+it[1]+". How many does "+nm+" have altogether?";sol=a+" + "+b+" = "+ans+". Line up the ones, tens and hundreds and add each column.";}
+ else if(v===2){it=pick(ST_ADD);a=r(110,480);b=r(12,98);ans=a+b;q=nm+" bought "+a+" "+it[0]+" and "+b+" "+it[1]+". How many items did "+nm+" buy altogether?";sol=a+" + "+b+" = "+ans+". Add the ones, then the tens, then the hundreds.";}
+ else{it=pick(ST_SUB2);a=r(120,480);b=r(12,98);ans=a-b;q="A "+it[1]+" had "+a+" "+it[0]+". It sold "+b+" of them. How many "+it[0]+" are left?";sol=a+" − "+b+" = "+ans+". Take away the tens and ones from "+a+", exchanging if you need to.";}
+ return {q:q,a:ans,sol:sol};}
+/* level 2: groups and sharing */
+function stG2(v){var nm=pick(ST_NAMES),T=[2,3,4,5,8,10],n,k,it,ans,q,sol,p,tot;if(v===undefined)v=r(0,6);
+ if(v===0){n=pick(T);k=pick(T);it=pick(ST_GRP);ans=n*k;q=nm+" buys "+n+" "+it[2]+" of "+it[0]+". There are "+k+" "+it[0]+" in each "+it[1]+". How many "+it[0]+" does "+nm+" buy altogether?";sol=n+" groups of "+k+" is "+n+" × "+k+" = "+ans+".";}
+ else if(v===1){n=r(11,40);ans=n*10;q="A school has "+n+" boxes of 10 pencils. How many pencils does the school have?";sol=n+" × 10 = "+ans+". Multiplying by 10 moves every digit one place to the left.";}
+ else if(v===2){n=r(2,5);ans=n*7;q="There are 7 days in a week. How many days are there in "+n+" weeks?";sol=n+" weeks is "+n+" × 7 = "+ans+" days.";}
+ else if(v===3){n=r(2,9);ans=n*10;q="A bottle holds 10 litres. How much do "+n+" bottles hold? (litres)";sol=n+" × 10 = "+ans+" litres.";}
+ else if(v===4){k=pick([2,3,4,5,10]);p=r(2,10);tot=k*p;ans=p;q=tot+" "+pick(ST_SHARE)+" are shared equally between "+k+" children. How many does each child get?";sol=tot+" ÷ "+k+" = "+p+", because "+k+" × "+p+" = "+tot+".";}
+ else if(v===5){it=pick(ST_BUY);k=r(2,5);p=r(2,9);tot=k*p;ans=p;q=k+" "+it[1]+" cost $"+tot+" altogether. All the "+it[1]+" cost the same. How much does one "+it[0]+" cost? (dollars)";sol=tot+" ÷ "+k+" = "+p+", so one "+it[0]+" costs $"+p+".";}
+ else{n=r(2,8);k=pick(T);if(Math.random()<.6){ans=n*k;q="A garden has "+n+" rows of flowers with "+k+" flowers in each row. How many flowers are there?";sol=n+" rows of "+k+" is "+n+" × "+k+" = "+ans+".";}else{tot=n*k;ans=n;q="There are "+tot+" flowers planted in rows of "+k+". How many rows are there?";sol=tot+" ÷ "+k+" = "+n+", because "+n+" × "+k+" = "+tot+".";}}
+ return {q:q,a:ans,sol:sol};}
+/* level 3: money */
+function stG3(v){var nm=pick(ST_NAMES),p1,p2,pay,tot,ans,q,sol,it,c,d,t,f,menu,pr,items,m,x,a,s,ch;if(v===undefined)v=r(0,7);
+ if(v===0){it=pick(ST_PAIR);do{p1=r(1,4)*100+5*r(1,19);p2=10*r(1,9);tot=p1+p2;pay=pick([500,1000]);}while(tot>=pay);
+  q=nm+" buys a "+it[0]+" for "+mny(p1)+" and an "+it[1]+" for "+cnt(p2)+". "+nm+" pays with a "+mny(pay)+" note. How much change does "+nm+" get? Give your answer in dollars.";ans=(pay-tot)/100;
+  sol=mny(p1)+" + "+cnt(p2)+" = "+mny(tot)+". Then "+mny(pay)+" − "+mny(tot)+" = "+mny(pay-tot)+".";return {q:q,a:ans,sol:sol,m:1,h:"Type dollars with a decimal point, like 0.25"};}
+ if(v===1){p1=r(3,9)*100+5*r(0,19);p2=10*r(1,9);tot=p1+p2;q=nm+" spent "+mny(p1)+" on a cinema ticket and "+cnt(p2)+" on some popcorn. How much did "+nm+" spend altogether? Give your answer in dollars.";ans=tot/100;sol=mny(p1)+" + "+cnt(p2)+" = "+mny(tot)+".";return {q:q,a:ans,sol:sol,m:1,h:"Type dollars with a decimal point, like 7.95"};}
+ if(v===2){tot=5*r(41,199);pay=tot<500?500:1000;q=nm+" spent "+mny(tot)+" altogether. "+nm+" paid with a "+mny(pay)+" note. How much change will "+nm+" get? Give your answer in dollars.";ans=(pay-tot)/100;sol=mny(pay)+" − "+mny(tot)+" = "+mny(pay-tot)+".";return {q:q,a:ans,sol:sol,m:1,h:"Type dollars with a decimal point, like 2.05"};}
+ if(v===3){c=5*r(1,19);if(Math.random()<.5){q=nm+" has $1. "+nm+" spends "+c+" cents. How much money does "+nm+" have left? Give your answer in cents.";ans=100-c;sol="$1 is 100 cents. 100 − "+c+" = "+ans+" cents.";return {q:q,a:ans,sol:sol,h:"Type the number of cents, like 75"};}
+  q=nm+" has $1. "+nm+" spends "+c+" cents. How much money does "+nm+" have left? Give your answer in dollars.";ans=(100-c)/100;sol="$1 is 100 cents. 100 − "+c+" = "+(100-c)+" cents, which is "+mny(100-c)+".";return {q:q,a:ans,sol:sol,m:1,h:"Type dollars with a decimal point, like 0.75"};}
+ if(v===4){if(Math.random()<.5){c=r(105,995);while(c%100===0)c=r(105,995);q="A toy costs "+c+" cents. How many dollars is that? Write it with a decimal point.";ans=c/100;sol=c+" cents = "+Math.floor(c/100)+" dollars and "+(c%100)+" cents = "+mny(c)+".";return {q:q,a:ans,sol:sol,m:1,h:"Type dollars with a decimal point, like 7.25"};}
+  c=r(105,995);while(c%100===0)c=r(105,995);q="A book costs "+mny(c)+". How many cents is that?";ans=c;sol=mny(c)+" is "+Math.floor(c/100)+" dollars and "+(c%100)+" cents. "+Math.floor(c/100)+" × 100 + "+(c%100)+" = "+c+" cents.";return {q:q,a:ans,sol:sol,h:"Type the number of cents, like 340"};}
+ if(v===5){items=shuf(ST_MENU).slice(0,3);m=r(0,2);x=items[0];a=items[1];s=items[2];
+  if(m===0){tot=x[1]+a[1];pay=pick([800,1000,1500]);q=nm+" has "+mny(pay)+". "+nm+" buys a "+x[0].toLowerCase()+" and a "+a[0].toLowerCase()+". How much does "+nm+" spend? Give your answer in dollars.";ans=tot/100;sol=mny(x[1])+" + "+mny(a[1])+" = "+mny(tot)+".";}
+  else if(m===1){pay=pick([500,1000]);while(s[1]>=pay)s=pick(ST_MENU);q=nm+" has "+mny(pay)+". "+nm+" buys a "+s[0].toLowerCase()+". How much change will "+nm+" get? Give your answer in dollars.";ans=(pay-s[1])/100;sol=mny(pay)+" − "+mny(s[1])+" = "+mny(pay-s[1])+".";items[2]=s;}
+  else{tot=x[1]+a[1]+s[1];pay=1000;if(tot>pay)return stG3(5);q=nm+" has "+mny(pay)+". "+nm+" buys a "+x[0].toLowerCase()+", a "+a[0].toLowerCase()+" and a "+s[0].toLowerCase()+". How much does "+nm+" spend?";ans=tot/100;sol=mny(x[1])+" + "+mny(a[1])+" + "+mny(s[1])+" = "+mny(tot)+".";}
+  return {q:q,a:ans,sol:sol,m:1,fig:menuFig(items),h:"Type dollars with a decimal point, like 5.10"};}
+ if(v===6){d=r(1,3);t=r(1,3);f=r(1,4);tot=100*d+10*t+5*f;q=nm+" has "+d+" one-dollar note"+(d>1?"s":"")+", "+t+" ten-cent coin"+(t>1?"s":"")+" and "+f+" five-cent coin"+(f>1?"s":"")+". How much money does "+nm+" have? Write it in dollars with a decimal point.";ans=tot/100;sol=d+" dollars + "+t+" × 10c ("+(10*t)+"c) + "+f+" × 5c ("+(5*f)+"c) = "+mny(100*d)+" + "+cnt(10*t+5*f)+" = "+mny(tot)+".";return {q:q,a:ans,sol:sol,m:1,h:"Type dollars with a decimal point, like 2.25"};}
+ ch=10*r(11,39);q=nm+" pays for a swimming ticket with a $5 note and gets "+mny(ch)+" change. How much does the ticket cost? Give your answer in dollars.";ans=(500-ch)/100;sol="$5 − "+mny(ch)+" = "+mny(500-ch)+", so the ticket costs "+mny(500-ch)+".";return {q:q,a:ans,sol:sol,m:1,h:"Type dollars with a decimal point, like 2.60"};}
+/* level 4: estimate then calculate (returns two linked questions) */
+function stG4(v){var nm=pick(ST_NAMES),it,a,b,add,rd,rn,story,e,x,tag;if(v===undefined)v=r(0,4);
+ if(v===0){it=pick(ST_ADD);a=r(110,480);b=r(12,98);add=true;rd=rd10;rn=10;story=nm+" bought "+a+" "+it[0]+" and "+b+" "+it[1]+". How many items did "+nm+" buy altogether?";}
+ else if(v===1){it=pick(ST_ADD);a=r(12,98);b=r(110,480);add=true;rd=rd10;rn=10;story=nm+" bought "+a+" "+it[0]+" and "+b+" "+it[1]+". How many did "+nm+" buy altogether?";}
+ else if(v===2){it=pick(ST_SUB2);a=r(120,480);b=r(12,98);add=false;rd=rd10;rn=10;story="A "+it[1]+" had "+a+" "+it[0]+". It sold "+b+" of them. How many are left?";}
+ else if(v===3){it=pick(ST_ADD);a=r(120,480);b=r(110,420);add=true;rd=rd100;rn=100;story=nm+" counted "+a+" "+it[0]+" and "+b+" "+it[1]+" on a farm trip. How many were there altogether?";}
+ else{it=pick(ST_SUB2);a=r(300,900);b=r(110,a-120);add=false;rd=rd100;rn=100;story="A "+it[1]+" had "+a+" "+it[0]+" in the morning. It sold "+b+" of them. How many are left?";}
+ e=add?rd(a)+rd(b):rd(a)-rd(b);
+ return [{q:story+" Round each number to the nearest "+rn+" and "+(add?"add":"subtract")+" to make an estimate.",a:e,tag:"🎯 Part 1: Estimate",sol:a+" rounds to "+rd(a)+" and "+b+" rounds to "+rd(b)+". "+rd(a)+(add?" + ":" − ")+rd(b)+" = "+e+"."},
+  {q:story+" Now work out the exact answer.",a:add?a+b:a-b,tag:"✅ Part 2: Exact answer",sol:a+(add?" + ":" − ")+b+" = "+(add?a+b:a-b)+". Check: it should be close to your estimate of "+e+"."}];}
+/* level 5: think it through */
+function stG5(v){var nm=pick(ST_NAMES),A,B,C,ans,q,sol,n,k,mm,it,items,pay,tot,X,th,labels,counts,tl,i,j,fig,a,b,w;if(v===undefined)v=r(0,6);
+ if(v===0){A=r(120,400);B=r(120,400);C=r(100,Math.min(A+B-60,400));ans=A+B-C;q="There are "+A+" books in one bookcase and "+B+" books in the other. "+C+" books are removed. How many books are left altogether?";sol=A+" + "+B+" = "+(A+B)+". Then "+(A+B)+" − "+C+" = "+ans+".";return {q:q,a:ans,sol:sol};}
+ if(v===1){items=shuf(ST_MENU).slice(0,3);tot=items[0][1]+items[1][1]+items[2][1];pay=tot<=800?1000:1500;if(tot>pay)return stG5(1);q=nm+" has "+mny(pay)+". "+nm+" buys a "+items[0][0].toLowerCase()+", a "+items[1][0].toLowerCase()+" and a "+items[2][0].toLowerCase()+". How much change will "+nm+" get? Give your answer in dollars.";ans=(pay-tot)/100;sol=mny(items[0][1])+" + "+mny(items[1][1])+" + "+mny(items[2][1])+" = "+mny(tot)+". Then "+mny(pay)+" − "+mny(tot)+" = "+mny(pay-tot)+".";return {q:q,a:ans,sol:sol,m:1,fig:menuFig(items),h:"Type dollars with a decimal point, like 1.65"};}
+ if(v===2){it=pick(ST_GRP);n=r(2,5);k=pick([2,3,4,5,8,10]);mm=r(3,12);ans=n*k+mm;q=nm+" has "+n+" "+it[2]+" with "+k+" "+it[0]+" in each "+it[1]+". "+nm+" also has "+mm+" "+it[0]+" that are not in a "+it[1]+". How many "+it[0]+" does "+nm+" have altogether?";sol=n+" × "+k+" = "+(n*k)+". Then "+(n*k)+" + "+mm+" = "+ans+".";return {q:q,a:ans,sol:sol};}
+ if(v===3){if(Math.random()<.6){X=10*r(5,95);th=Math.random()<.5;q=nm+" thinks of a whole number. "+nm+" rounds it to the nearest 10. The answer is "+X+". What is the "+(th?"smallest":"largest")+" number "+nm+" could have chosen?";ans=th?X-5:X+4;sol="Numbers from "+(X-5)+" to "+(X+4)+" all round to "+X+" (5 or more rounds up). The "+(th?"smallest":"largest")+" is "+ans+".";return {q:q,a:ans,sol:sol};}
+  X=100*r(2,9);th=Math.random()<.5;q=nm+" thinks of a whole number. "+nm+" rounds it to the nearest 100. The answer is "+X+". What is the "+(th?"smallest":"largest")+" number "+nm+" could have chosen?";ans=th?X-50:X+49;sol="Numbers from "+(X-50)+" to "+(X+49)+" all round to "+X+". The "+(th?"smallest":"largest")+" is "+ans+".";return {q:q,a:ans,sol:sol};}
+ if(v===4){if(Math.random()<.5){n=r(12,99);ans=n*10;q="A machine multiplies every number by 10. "+n+" goes into the machine. What number comes out?";sol=n+" × 10 = "+ans+".";return {q:q,a:ans,sol:sol};}n=r(12,99);ans=n;q="A machine multiplies every number by 10. The number "+(n*10)+" comes out. What number went in?";sol="The machine multiplied by 10, so work backwards: "+(n*10)+" ÷ 10 = "+n+".";return {q:q,a:ans,sol:sol};}
+ if(v===5){if(Math.random()<.5){n=r(21,89);ans=100-n;q=nm+" has read "+n+" pages of a book that has 100 pages. How many pages are left to read?";sol="100 − "+n+" = "+ans+". (Check: "+n+" + "+ans+" = 100.)";return {q:q,a:ans,sol:sol};}
+  n=10*r(15,95);ans=1000-n;q="A jar holds 1000 beads. It has "+n+" beads in it. How many more beads are needed to fill it?";sol="1000 − "+n+" = "+ans+". (Check: "+n+" + "+ans+" = 1000.)";return {q:q,a:ans,sol:sol};}
+ if(v===6){tl=pick(ST_TALLY);labels=tl[1];counts=labels.map(function(){return r(2,14);});fig=tallyFig(labels,counts);w=r(0,2);i=r(0,4);j=(i+r(1,4))%5;
+  if(w===0){ans=counts[i];q=tl[0]+" How many "+labels[i].toLowerCase()+(tl[2]==="birds"?"s":"")+" are there in the tally chart?";q=tl[0]+" Look at the tally chart. What is the tally for "+labels[i]+"?";sol="Count the tally marks for "+labels[i]+". Each group of five (four lines with one across) is 5. The answer is "+ans+".";}
+  else if(w===1){ans=counts.reduce(function(s,x){return s+x;},0);q=tl[0]+" How many "+tl[2]+" are there altogether?";sol="Add all the tallies: "+counts.join(" + ")+" = "+ans+".";}
+  else{ans=Math.abs(counts[i]-counts[j]);if(ans===0){counts[j]+=2;ans=2;fig=tallyFig(labels,counts);}q=tl[0]+" How many more are there for "+(counts[i]>counts[j]?labels[i]:labels[j])+" than for "+(counts[i]>counts[j]?labels[j]:labels[i])+"?";sol=Math.max(counts[i],counts[j])+" − "+Math.min(counts[i],counts[j])+" = "+ans+".";}
+  return {q:q,a:ans,sol:sol,fig:fig,h:"Count each group of five carefully"};}
+ return stG1();}
+function stMake(L){var out=[],seen={},k=0,q,p,pat,n=ST_L[L].n,fn=[stG1,stG2,stG3,stG4,stG5][L],P2=[[0,1,2,3],[0,0,1,2,3,4,4,5,6,6],[0,0,1,2,3,4,5,5,6,7],[0,1,2,3,4],[0,1,2,3,4,5,6,6,7,7]][L];pat=shuf(P2);
+ while(out.length<n&&k<400){
+  if(L===3){p=stG4(pat[k%pat.length]);k++;if(!seen[p[0].q]){seen[p[0].q]=1;out.push(p[0],p[1]);}continue;}
+  var v=pat[k%pat.length];k++;
+  q=(L===4&&v===7)?pick([stG1,stG2,stG3])():fn(v);
+  if(q&&!seen[q.q]){seen[q.q]=1;out.push(q);}}
+ return out;}
+function stExit(){clearTimeout(sttmr);stOn=false;stlock=false;stwait=false;}
+function stHome(){
+ stExit();var h,L,ok,ss,best,md,ip;
+ h='<h1>📖 Story problems</h1><p class="sub">Read the story, find the maths and solve it.</p><div class="card" style="text-align:left;padding:14px 18px"><b>Four steps to solve any story</b><div class="fl" style="font-size:17px;line-height:1.6">🔍 Read it carefully<br>✏️ Find the numbers you need<br>🤔 Add, take away, multiply or share?<br>✅ Check that your answer makes sense</div></div><div class="card" style="padding:8px 14px">';
+ for(L=0;L<5;L++){ok=L<S.st.prog;ss=S.sess["S"+L];best=S.st.best[L];md=S.st.badges[L]||0;ip=ss&&ss.qs&&ss.qi<ss.qs.length;
+  h+='<button class="lvl" data-l="'+L+'"'+(ok?'':' disabled')+'><b>'+(ok?'':'🔒 ')+'Level '+(L+1)+' · '+ST_L[L].t+(ip?'<small>▶ Continue ('+ss.qi+'/'+ss.qs.length+')</small>':best!=null?'<small>'+MED[md]+' Best '+best+'%</small>':'<small>'+ST_L[L].n+' questions</small>')+'</b>'+ST_L[L].d+'</button>'+(ip?'<button class="btn alt sm rs" data-l="'+L+'" style="margin:0 0 8px">↺ Start this level again</button>':'');}
+ app.innerHTML=h+'</div><button class="btn alt" id="bk">🏠 Home</button>';
+ app.querySelectorAll(".lvl").forEach(function(b){b.onclick=function(){stStartL(+b.dataset.l,false);};});
+ app.querySelectorAll(".rs").forEach(function(b){b.onclick=function(){stStartL(+b.dataset.l,true);};});
+ ge("bk").onclick=home;
+}
+function stStartL(L,fresh){var x=S.sess["S"+L];streak=0;stl=L;
+ if(!fresh&&x&&x.st&&x.qs&&x.qs.length){stq=x.qs;stqi=x.qi;stsc=x.sc;stw=x.w||[];if(stqi>=stq.length){stFinish();return;}stDraw();return;}
+ stq=stMake(L);stqi=0;stsc=0;stw=[];stDraw();}
+function stSave(qi){S.sess["S"+stl]={st:1,qs:stq,qi:qi,sc:stsc,w:stw};save();}
+function stDraw(){
+ var q=stq[stqi],n=stq.length,h;ste="";stlock=false;stwait=false;stOn=true;clearTimeout(sttmr);
+ h='<div class="top"><button class="btn alt sm" id="hm">🏠 Home</button><span>⭐ '+stsc+' <button class="btn alt sm" id="mt" style="padding:2px 8px">'+(S.mute?'🔇':'🔊')+'</button> <button class="btn alt sm" id="mm2" style="padding:2px 8px">'+(S.nomusic?'🔕':'🎵')+'</button></span></div>'+
+ '<div class="bar"><i style="width:'+(stqi/n*100)+'%"></i></div><div class="card"><div>Level '+(stl+1)+' · '+ST_L[stl].t+' · Question '+(stqi+1)+' of '+n+'</div>'+(q.tag?'<div class="stt">'+q.tag+'</div>':'')+'<div class="stq">'+q.q+'</div>'+(q.fig||'')+'<div id="tans"><span class="hint">type the answer</span></div><div id="msg"></div><div class="tip">'+(q.h||'Type the number as normal this time, from left to right')+'</div></div>'+
+ '<div id="pad" class="show" style="grid-template-columns:repeat(4,1fr)">'+["7","8","9","b","4","5","6",".","1","2","3","0"].map(function(k){return k==="b"?'<button class="back" data-k="b">⌫</button>':'<button data-k="'+k+'">'+k+'</button>';}).join("")+'<button class="enter" data-k="e" style="grid-column:1/-1">Enter</button></div>';
+ app.innerHTML=h;
+ app.querySelectorAll("#pad button").forEach(function(b){b.onclick=function(){stKeyPress(b.dataset.k);};});
+ ge("hm").onclick=function(){stExit();home();};
+ ge("mm2").onclick=function(){S.nomusic=!S.nomusic;save();this.textContent=S.nomusic?"🔕":"🎵";musicSync();};
+ ge("mt").onclick=function(){S.mute=!S.mute;save();this.textContent=S.mute?"🔇":"🔊";};
+ stSave(stqi);
+}
+function stKeyPress(k){
+ if(stwait){if(k==="e")stNext();return;}if(stlock)return;var a=ge("tans");
+ if(k==="b")ste=ste.slice(0,-1);
+ else if(k==="e"){if(ste!==""&&!isNaN(parseFloat(ste)))stAnswer(parseFloat(ste));return;}
+ else if(k==="."){if(ste.indexOf(".")<0&&ste.length<6)ste+=(ste===""?"0.":".");}
+ else if(ste.length<7){ste+=k;sfx("key");}
+ a.innerHTML=ste?ste:'<span class="hint">type the answer</span>';
+}
+function stShown(q){return q.m?mny(Math.round(q.a*100)):String(q.a);}
+function stAnswer(v){
+ stlock=true;var q=stq[stqi],ok=Math.abs(v-q.a)<0.001,m=ge("msg"),a=ge("tans");
+ if(ok){stsc++;streak++;sfx("ok");a.classList.add("good","pop");m.style.color="var(--good)";m.innerHTML=pick(["Brilliant","Well done","Great job","Spot on","Super"])+(S.name?", "+S.name:"")+"!"+(streak>=3?" 🔥 "+streak+" in a row!":"");sttmr=setTimeout(stNext,1000);}
+ else{streak=0;sfx("no");a.classList.add("bad","shake");stwait=true;m.style.color="var(--bad)";m.innerHTML='Not quite. The answer is <b>'+stShown(q)+'</b><div class="sol">'+q.sol+'</div><button class="btn" id="nx">Next ▶</button>';ge("nx").onclick=stNext;
+  S.st.wrong.push({l:stl,q:q.q,c:stShown(q),u:ste,t:Date.now()});S.st.wrong=S.st.wrong.slice(-30);}
+ stSave(stqi+1);
+}
+function stNext(){clearTimeout(sttmr);stwait=false;stqi++;stqi<stq.length?stDraw():stFinish();}
+function stFinish(){
+ stExit();var n=stq.length,pc=Math.round(100*stsc/n),need=Math.ceil(.8*n),pass=stsc>=need,tier=0,old=0,L=stl,h='<div class="card" style="margin-top:26px">';
+ delete S.sess["S"+L];
+ if(S.st.best[L]==null||pc>S.st.best[L])S.st.best[L]=pc;
+ if(pass){tier=pc>=100?3:pc>=90?2:1;old=S.st.badges[L]||0;if(tier>old)S.st.badges[L]=tier;if(L<4&&S.st.prog<L+2)S.st.prog=L+2;}
+ save();
+ h+=(pass?badgeHTML(tier,"S",L)+'<div class="bn">'+TN[tier]+' badge'+(tier>old?' · NEW!':'')+'</div>':'<div class="big">💪</div>')+'<h1>'+stsc+' out of '+n+'</h1>';
+ if(pass)h+='<p>Amazing'+nm()+'! '+(L<4?'Level '+(L+2)+' is now open.':'You have finished every story level!')+'</p>';
+ else h+='<p>Nearly there'+nm()+'. You need '+need+' out of '+n+' to move on. Read the explanations and try again!</p>';
+ if(pass&&L<4)h+='<button class="btn" id="nx2">Next level ▶</button><br>';
+ h+='<button class="btn alt" id="rt">Play again</button><br><button class="btn alt" id="sm">Story problems menu</button><br><button class="btn alt" id="mn">🏠 Home</button></div>';
+ app.innerHTML=h;if(pass){sfx("win");setTimeout(confetti,200);}else sfx("lose");
+ if(ge("nx2"))ge("nx2").onclick=function(){stStartL(L+1,false);};
+ ge("rt").onclick=function(){stStartL(L,true);};ge("sm").onclick=stHome;ge("mn").onclick=home;
+}
+function stTrophies(){var h='<h2>📖 Story problems</h2><p style="opacity:.75;margin:0 0 6px;font-size:13px">Bronze 80% · Silver 90% · Gold 100%</p><div class="trow">',L,t;for(L=0;L<5;L++){t=S.st.badges[L]||0;h+='<div>'+badgeHTML(t,"S",L,true)+'<small>'+(t?TN[t]:'Level '+(L+1))+'</small></div>';}return h+'</div>';}
+function stParent(){
+ var h='<div class="card"><h2>📖 Story problems</h2><table class="tbl"><tr><th></th><th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th></tr><tr><th>Best</th>',L,w=S.st.wrong.slice().reverse().slice(0,8);
+ for(L=0;L<5;L++)h+='<td>'+(S.st.best[L]!=null?S.st.best[L]+'%':(L<S.st.prog?'–':'🔒'))+'</td>';
+ h+='</tr></table><h3 style="margin:12px 0 4px">Recent stories she found tricky</h3>';
+ h+=w.length?w.map(function(x){return '<div class="wr">'+x.q+' <br><b>Answer: '+x.c+'</b> <em>· she wrote '+x.u+' · level '+(x.l+1)+'</em></div>';}).join(''):'<p>None yet.</p>';
+ return h+'</div>';}
+document.addEventListener("keydown",function(e){if(!stOn)return;var k=e.key;if(stwait){if(k==="Enter")stNext();return;}if(stlock)return;if(/^[0-9]$/.test(k)||k===".")stKeyPress(k);else if(k==="Backspace")stKeyPress("b");else if(k==="Enter")stKeyPress("e");});
 
 home();
 </script>
