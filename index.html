@@ -79,6 +79,15 @@ input{font:inherit;font-size:24px;padding:12px;border-radius:14px;border:3px sol
 .stq{font-size:22px;line-height:1.45;text-align:left;margin:8px 0 14px}.stt{font-weight:700;color:var(--accent);margin-top:8px;text-align:left}
 .menu{background:var(--key);color:var(--keyink);border-radius:12px;padding:8px 12px;margin:6px 0 12px;font-size:16px}
 .tally{margin:8px auto 12px;border-collapse:collapse}.tally td{padding:4px 12px;border:1px solid var(--key);text-align:left}
+
+/* Family Challenge follows the original game palette. */
+.fc-launch{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:linear-gradient(135deg,#5b44ca,#9b5de5);color:#fff;border:0;border-radius:18px;padding:16px 18px;cursor:pointer;font-size:16px;margin:9px 0 14px;box-shadow:0 4px 12px #5b44ca35}.fc-launch .l{font-size:40px}.fc-launch b{display:block;font-size:21px}.fc-join{text-align:left}.fc-join label{display:block;font-weight:700;font-size:15px;margin:10px 0 6px}.fc-join input{font-size:17px}.fc-avatars{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.fc-avatars button{font:inherit;font-size:26px;background:var(--key);color:var(--keyink);border:2px solid transparent;border-radius:12px;min-height:48px;cursor:pointer}.fc-avatars button.selected{border-color:var(--accent);background:var(--card)}.fc-main{width:100%;max-width:460px}.fc-main:disabled{opacity:.55;cursor:wait}.fc-status{font-size:14px;line-height:1.4;min-height:20px;text-align:center;overflow-wrap:anywhere;margin:10px 0}.fc-hero{display:flex;gap:15px;align-items:center;color:#fff;width:100%;padding:18px;border-radius:20px;background:linear-gradient(135deg,#5b44ca,#9b5de5);box-shadow:0 4px 14px #5b44ca32;margin:3px 0 14px}.fc-avatar-big{font-size:42px;background:#ffffff25;border-radius:15px;padding:8px}.fc-hero span,.fc-hero small{display:block;font-size:14px}.fc-hero small{opacity:.9;font-size:12px}.fc-hero strong{font-size:38px;display:block;line-height:1.15}.fc-tabs{display:flex;gap:6px;flex-wrap:wrap;width:100%;margin:0 0 12px}.fc-tab{font:inherit;font-size:14px;border:1px solid var(--key);background:var(--card);color:var(--ink);padding:9px 12px;border-radius:20px;cursor:pointer;flex:1 1 auto}.fc-tab.active{background:#5b44ca;color:white;border-color:#5b44ca}.fc-scoreboard{background:var(--card);border-radius:20px;padding:5px 12px;box-shadow:0 4px 14px #00000016}.fc-ranking{display:flex;align-items:center;gap:9px;padding:12px 4px;border-bottom:1px solid var(--key)}.fc-ranking:last-child{border:0}.fc-me{background:rgba(155,93,229,.12);border-radius:12px}.fc-rank{font-weight:700;flex:0 0 32px;font-size:21px;text-align:center}.fc-player-avatar{font-size:25px;flex:0 0 34px;text-align:center}.fc-player{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.fc-player b{font-size:16px}.fc-player small,.fc-points small{font-size:11px;display:block;opacity:.7}.fc-you{font-size:10px;color:#9b5de5;font-weight:bold}.fc-points{text-align:right;font-weight:700;font-size:19px;white-space:nowrap}.fc-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}@media(max-width:360px){.fc-avatars{grid-template-columns:repeat(4,1fr)}.fc-ranking{gap:5px}.fc-rank{flex-basis:24px}}
+
+
+
+.fc-homecard{width:100%;padding:15px 16px 12px;margin:2px 0 12px;background:linear-gradient(145deg,#5538b8,#744ad3 62%,#9661e4);color:#fff;border-radius:22px;box-shadow:0 5px 16px #5b44ca40}.fc-home-head{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;margin-bottom:8px}.fc-home-head span{font-size:11px;font-weight:700;letter-spacing:.9px;opacity:.9;display:block}.fc-home-head b{font-size:21px;display:block;margin-top:3px}.fc-home-link{background:#ffffff23;color:white;border:1px solid #ffffff45;border-radius:13px;padding:9px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}.fc-home-ranks{background:#ffffff17;border-radius:15px;padding:3px 10px;margin:0 0 8px}.fc-home-ranks p{margin:9px;font-size:13px;text-align:center}.fc-home-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #ffffff25;font-size:14px}.fc-home-row:last-child{border:0}.fc-home-medal{flex:0 0 25px;font-size:20px;text-align:center}.fc-home-nick{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fc-home-nick small{font-size:9px;background:#ffffff30;border-radius:6px;padding:2px 4px}.fc-home-row b{font-variant-numeric:tabular-nums}.fc-home-own{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}.fc-home-own b{display:block;font-size:19px}.fc-home-own small{display:block;font-size:11px;opacity:.88}.fc-myrank{text-align:right}.fc-myrank b{font-size:22px}.fc-home-status{font-size:10px;text-align:center;opacity:.8;margin-top:8px}@media(max-width:340px){.fc-home-head b{font-size:18px}.fc-home-link{font-size:11px;padding:8px 6px}}
+
+
 </style>
 </head>
 <body>
@@ -161,12 +170,12 @@ function welcome(){
 }
 function home(){
  if(!S.name)return welcome();
- var h='<h1>Hello, '+esc(S.name)+'! 👋</h1><p class="sub">Pick a module to practise.</p><div style="width:100%">';
+ var h='<h1>Hello, '+esc(S.name)+'! 👋</h1><p class="sub">Pick a module to practise.</p>'+fcHomeMarkup()+'<div style="width:100%">';
  for(var k in MODS){h+='<button class="mod" data-m="'+k+'"><span class="l">'+MODS[k].s+'</span><span><b>Module '+k+' · '+MODS[k].n+'</b>Level '+Math.min(S.prog[k],NL)+' of '+NL+' unlocked'+(hasSess(k)?' · ▶ round in progress':'')+'</span></button>';}
  h+='<button class="mod" id="ttb" style="background:#e8590c"><span class="l">⏱</span><span><b>Times tables · timed</b>'+ttSummary()+'</span></button><button class="mod" id="stb" style="background:#2b8a3e"><span class="l">📖</span><span><b>Story problems</b>'+stSummary()+'</span></button></div><div class="foot"><button class="btn alt sm" id="tr">🏆 Trophies</button> <button class="btn alt sm" id="mu">'+(S.mute?'🔇':'🔊')+'</button> <button class="btn alt sm" id="mm">'+(S.nomusic?'🔕':'🎵')+'</button> <button class="btn alt sm" id="par">👨‍👩‍👧 Parent area</button></div>';
- app.innerHTML=h;
+ app.innerHTML=h;fcRefreshHome();
  app.querySelectorAll(".mod").forEach(function(b){b.onclick=function(){levels(b.dataset.m);};});
- document.getElementById("par").onclick=gate;document.getElementById("ttb").onclick=ttHome;document.getElementById("stb").onclick=stHome;document.getElementById("tr").onclick=trophies;document.getElementById("mm").onclick=function(){S.nomusic=!S.nomusic;save();musicSync();home();};document.getElementById("mu").onclick=function(){S.mute=!S.mute;save();home();if(!S.mute)sfx("ok");};
+ document.getElementById("fcopen").onclick=fcLeaderboard;document.getElementById("par").onclick=gate;document.getElementById("ttb").onclick=ttHome;document.getElementById("stb").onclick=stHome;document.getElementById("tr").onclick=trophies;document.getElementById("mm").onclick=function(){S.nomusic=!S.nomusic;save();musicSync();home();};document.getElementById("mu").onclick=function(){S.mute=!S.mute;save();home();if(!S.mute)sfx("ok");};
 }
 function levels(m){
  mod=m;var h='<h1>Module '+m+' · '+MODS[m].n+'</h1><p class="sub">Score '+PASS+' or more out of '+TOTAL+' to unlock the next level.</p><div class="card" style="padding:10px 16px">';
@@ -217,7 +226,7 @@ function finish(){
  if(pass&&!last&&S.prog[mod]<lvl+2)S.prog[mod]=lvl+2;
  if(S.best[mod+lvl]==null||score>S.best[mod+lvl])S.best[mod+lvl]=score;
  S.plays.push({m:mod,l:lvl+1,s:score,t:Date.now()});if(S.plays.length>100)S.plays=S.plays.slice(-100);
- S.wrong=S.wrong.concat(wrongNow).slice(-80);save();
+ S.wrong=S.wrong.concat(wrongNow).slice(-80);save();fcAfterRound();
  h+=(pass?badgeHTML(tier,mod,lvl)+'<div class="bn">'+TN[tier]+' badge'+(tier>old?' · NEW!':'')+'</div>':'<div class="big">💪</div>')+'<div class="stars">'+stars+'</div><h1>'+score+' out of '+TOTAL+'</h1>';
  if(pass&&last)h+='<p>Well done'+nm()+'! You have finished every level of Module '+mod+'!</p>';
  else if(pass)h+='<p>Amazing'+nm()+'! Level '+(lvl+2)+' is now open.</p>';
@@ -355,7 +364,7 @@ function ttFinish(){
   if(S.tt.best[bk]==null||pc>S.tt.best[bk])S.tt.best[bk]=pc;
   if(pass){tier=ttsc>=n?3:pc>=95?2:1;old=S.tt.badges[bk]||0;if(tier>old)S.tt.badges[bk]=tier;if(ttl<4&&S.tt.prog[sp]<ttl+2)S.tt.prog[sp]=ttl+2;nu=ttSpeedUnlock(sp);}
  }
- save();
+ save();fcAfterRound();
  h+=(pass?badgeHTML(tier,"×",ttl)+'<div class="bn">'+TN[tier]+' badge'+(tier>old?' · NEW!':'')+'</div>':'<div class="big">'+(timed?'💪':'⏱')+'</div>')+'<h1>'+ttsc+' out of '+n+'</h1>';
  if(pass){h+='<p>Amazing'+nm()+'! '+(ttl<4?'Level '+(ttl+2)+' is now open.':'You have finished every level at '+TT_N[sp]+' speed!')+'</p>';if(nu)h+='<p><b>'+TT_N[nu]+' speed is unlocked!</b> 🎉</p>';}
  else if(timed)h+='<p>Nearly there'+nm()+'. You need '+need+' out of '+n+' (90%) to move on. Have another go!</p>';
@@ -529,7 +538,7 @@ function stFinish(){
  delete S.sess["S"+L];
  if(S.st.best[L]==null||pc>S.st.best[L])S.st.best[L]=pc;
  if(pass){tier=pc>=100?3:pc>=90?2:1;old=S.st.badges[L]||0;if(tier>old)S.st.badges[L]=tier;if(L<4&&S.st.prog<L+2)S.st.prog=L+2;}
- save();
+ save();fcAfterRound();
  h+=(pass?badgeHTML(tier,"S",L)+'<div class="bn">'+TN[tier]+' badge'+(tier>old?' · NEW!':'')+'</div>':'<div class="big">💪</div>')+'<h1>'+stsc+' out of '+n+'</h1>';
  if(pass)h+='<p>Amazing'+nm()+'! '+(L<4?'Level '+(L+2)+' is now open.':'You have finished every story level!')+'</p>';
  else h+='<p>Nearly there'+nm()+'. You need '+need+' out of '+n+' to move on. Read the explanations and try again!</p>';
@@ -547,6 +556,182 @@ function stParent(){
  h+=w.length?w.map(function(x){return '<div class="wr">'+x.q+' <br><b>Answer: '+x.c+'</b> <em>· she wrote '+x.u+' · level '+(x.l+1)+'</em></div>';}).join(''):'<p>None yet.</p>';
  return h+'</div>';}
 document.addEventListener("keydown",function(e){if(!stOn)return;var k=e.key;if(stwait){if(k==="Enter")stNext();return;}if(stlock)return;if(/^[0-9]$/.test(k)||k===".")stKeyPress(k);else if(k==="Backspace")stKeyPress("b");else if(k==="Enter")stKeyPress("e");});
+
+
+/* Family Challenge: only nickname, avatar, best-point totals and trophy count are shared. */
+var FC_CONFIG={
+ apiKey:"AIzaSyCkiQ9Q2cKCdFhpQ0ERxVs8KlzJagqwCnw",
+ authDomain:"math-adventure-8b704.firebaseapp.com",
+ projectId:"math-adventure-8b704",
+ storageBucket:"math-adventure-8b704.firebasestorage.app",
+ messagingSenderId:"826669796686",
+ appId:"1:826669796686:web:0fe51c500c4999d20ea21f"
+};
+var FC_KEY="maths_adventure_family_v1",FC_AVATARS=["🦁","🦄","🐼","🦊","🐯","🐬","🚀","🌟","🐱","🐉","🦉","🐰"];
+var FC_FIELDS=["addition","subtraction","mixed","timesTables","storyProblems","trophies"];
+var FC_TABS=[["overall","🏆 Overall"],["addition","➕ Addition"],["subtraction","➖ Subtraction"],["mixed","± Mixed"],["timesTables","✖ Times tables"],["storyProblems","📖 Stories"],["trophies","🎖 Trophies"]];
+var fcProfile=fcLoad(),fcSDK=null,fcInitPromise=null,fcAuthPromise=null,fcQueue=Promise.resolve(),fcData=[],fcCategory="overall",fcPending=false,fcSyncStatus="",fcLastSignature="",fcTimer=null,fcView=0,fcCached=false,fcChoice=0,fcSDKVersion="13.5.1";
+function fcLoad(){try{var p=JSON.parse(localStorage.getItem(FC_KEY));if(p&&/^[0-9a-f]{32}$/.test(p.code)&&typeof p.nickname==="string"&&p.nickname.trim()&&p.nickname.length<=20&&FC_AVATARS.indexOf(p.avatar)>=0)return p;}catch(e){}return null;}
+function fcStore(){try{if(fcProfile)localStorage.setItem(FC_KEY,JSON.stringify(fcProfile));else localStorage.removeItem(FC_KEY);}catch(e){}}
+function fcBound(v,max){v=Number(v);return Number.isFinite(v)?Math.max(0,Math.min(max,Math.round(v))):0;}
+function fcSnapshot(){
+ var b=S.best||{},tt=(S.tt&&S.tt.best)||{},st=(S.st&&S.st.best)||{},a={addition:0,subtraction:0,mixed:0,timesTables:0,storyProblems:0,trophies:0};
+ [["A","addition"],["B","subtraction"],["C","mixed"]].forEach(function(pair){for(var i=0;i<4;i++)a[pair[1]]+=fcBound(b[pair[0]+i],25)*4;});
+ ["b","i","f"].forEach(function(speed){for(var i=0;i<5;i++)a.timesTables+=fcBound(tt[speed+i],100);});
+ for(var j=0;j<5;j++)a.storyProblems+=fcBound(st[j],100);
+ [["A","B","C"],["b","i","f"]].forEach(function(keys,x){var map=x?(S.tt&&S.tt.badges)||{}:S.badges||{};keys.forEach(function(k){for(var i=0;i<(x?5:4);i++)if(fcBound(map[k+i],3)>0)a.trophies++;});});
+ var sb=(S.st&&S.st.badges)||{};for(var l=0;l<5;l++)if(fcBound(sb[l],3)>0)a.trophies++;
+ return a;
+}
+function fcTotal(p){return FC_FIELDS.slice(0,5).reduce(function(s,k){return s+(Number(p[k])||0);},0);}
+function fcSort(list,key){return list.slice().sort(function(a,b){var av=key==="overall"?fcTotal(a):Number(a[key])||0,bv=key==="overall"?fcTotal(b):Number(b[key])||0;return bv-av||String(a.nickname).localeCompare(String(b.nickname))||String(a.id).localeCompare(String(b.id));});}
+function fcTimeout(p,ms){return new Promise(function(resolve,reject){var t=setTimeout(function(){reject(new Error("connection-timeout"));},ms);p.then(function(v){clearTimeout(t);resolve(v);},function(e){clearTimeout(t);reject(e);});});}
+async function fcInit(){
+ if(fcSDK)return fcSDK;
+ if(!fcInitPromise)fcInitPromise=(async function(){
+  var base="https://www.gstatic.com/firebasejs/"+fcSDKVersion+"/";
+  var parts=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
+  var a=parts[0],u=parts[1],d=parts[2],fb=a.getApps().length?a.getApp():a.initializeApp(FC_CONFIG);
+  fcSDK={auth:u.getAuth(fb),db:d.getFirestore(fb),u:u,d:d};return fcSDK;
+ })().catch(function(e){fcInitPromise=null;throw e;});
+ return fcTimeout(fcInitPromise,12000);
+}
+async function fcUser(){
+ var x=await fcInit();
+ if(!fcAuthPromise)fcAuthPromise=(async function(){
+  await x.auth.authStateReady();
+  if(x.auth.currentUser)return x.auth.currentUser;
+  return (await x.u.signInAnonymously(x.auth)).user;
+ })().catch(function(e){fcAuthPromise=null;throw e;});
+ return fcTimeout(fcAuthPromise,15000);
+}
+function fcError(e){
+ var c=String(e&&e.code||e&&e.message||"");
+ if(c.includes("permission-denied"))return "Access denied. Check the invitation code and that the Firestore rules are published.";
+ if(c.includes("operation-not-allowed"))return "Anonymous sign-in is not enabled in Firebase.";
+ if(c.includes("invalid-api-key")||c.includes("api-key-not-valid"))return "The Firebase web configuration could not be verified.";
+ if(c.includes("unauthorized-domain"))return "This site's address is not authorised for Firebase Authentication.";
+ if(c.includes("timeout")||c.includes("unavailable")||c.includes("network")||c.includes("Failed to fetch")||c.includes("dynamically imported"))return "Cannot reach the leaderboard. Check your internet connection and try again. Your game progress is safe.";
+ if(c.includes("too-many-requests")||c.includes("resource-exhausted"))return "Firebase is temporarily limiting requests. Please try again later.";
+ return "Could not connect to the family leaderboard. Please try again. ("+c.slice(0,100)+")";
+}
+function fcStatus(s){fcSyncStatus=s;var el=document.getElementById("fcstatus");if(el)el.textContent=s;}
+async function fcWrite(profile,stats){
+ var u=await fcUser(),x=await fcInit(),d=x.d,ref=d.doc(x.db,"families",profile.code,"players",u.uid);
+ await fcTimeout(d.runTransaction(x.db,async function(tx){
+  var snap=await tx.get(ref),old=snap.exists()?snap.data():{},payload={nickname:profile.nickname,avatar:profile.avatar,updatedAt:d.serverTimestamp()};
+  FC_FIELDS.forEach(function(k){payload[k]=Math.max(Number(old[k])||0,stats[k]);});
+  tx.set(ref,payload);
+ }),20000);
+ return u.uid;
+}
+function fcSignature(p,stats){return p.code+"|"+p.nickname+"|"+p.avatar+"|"+JSON.stringify(stats);}
+function fcSchedule(force){
+ if(!fcProfile)return Promise.resolve(false);
+ var p=Object.assign({},fcProfile),stats=fcSnapshot(),sig=fcSignature(p,stats);
+ if(!force&&sig===fcLastSignature)return Promise.resolve(true);
+ fcPending=true;
+ fcQueue=fcQueue.catch(function(){}).then(async function(){
+  if(!fcProfile||fcProfile.code!==p.code||fcProfile.nickname!==p.nickname||fcProfile.avatar!==p.avatar)return false;
+  if(!force&&sig===fcLastSignature){fcPending=false;return true;}
+  try{fcStatus("Syncing your best scores…");var id=await fcWrite(p,stats);
+   if(fcProfile&&fcProfile.code===p.code){fcProfile.uid=id;fcStore();fcLastSignature=sig;fcPending=false;fcStatus("Scores synced ✓");}return true;
+  }catch(e){fcPending=true;fcStatus(fcError(e));return false;}
+ });
+ return fcQueue;
+}
+function fcAfterRound(){if(fcProfile)fcSchedule(false);}
+function fcHomeStatus(){return fcProfile?"Your family tournament":"Join your family competition";}
+function fcBack(){fcView++;home();}
+function fcJoinScreen(edit){
+ var view=++fcView,prev=fcProfile,avatar=prev?prev.avatar:FC_AVATARS[0];fcChoice=Math.max(0,FC_AVATARS.indexOf(avatar));
+ app.innerHTML='<h1>🏆 Family Challenge</h1><p class="sub">'+(edit?"Update your leaderboard profile":"Join your family and become a maths champion!")+'</p><div class="card fc-join"><label for="fcname">Leaderboard nickname</label><input id="fcname" maxlength="20" placeholder="Maths nickname" autocomplete="off" value="'+esc(prev?prev.nickname:S.name||"")+'"><label>Choose your avatar</label><div class="fc-avatars" id="fcavatars"></div>'+(edit?'':'<label for="fccode">Private family invitation code</label><input id="fccode" type="password" maxlength="32" placeholder="Paste the 32-character code" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="tip">Ask a parent for the code. Only your nickname, avatar and best scores are shared.</p>')+'<button class="btn fc-main" id="fcjoin">'+(edit?"Save profile":"Join competition")+'</button><p class="fc-status" id="fcstatus" role="status"></p></div><button class="btn alt" id="fcbk">◀ Back</button>';
+ function drawAvatars(){var wrap=document.getElementById("fcavatars");if(!wrap)return;wrap.innerHTML=FC_AVATARS.map(function(em,i){return '<button type="button" class="'+(i===fcChoice?"selected":"")+'" data-avatar="'+i+'" aria-label="Avatar '+(i+1)+'" aria-pressed="'+(i===fcChoice)+'">'+em+'</button>';}).join("");wrap.querySelectorAll("button").forEach(function(b){b.onclick=function(){fcChoice=Number(b.dataset.avatar);drawAvatars();};});}
+ drawAvatars();
+ ge("fcbk").onclick=function(){if(edit&&fcProfile)fcLeaderboard();else fcBack();};
+ ge("fcjoin").onclick=async function(){
+  var button=this,nickname=ge("fcname").value.trim(),code=edit?prev.code:ge("fccode").value.trim().toLowerCase();
+  if(!nickname){fcStatus("Choose a nickname first.");return;}
+  if(!/^[0-9a-f]{32}$/.test(code)){fcStatus("Please paste the complete 32-character invitation code.");return;}
+  var p={code:code,nickname:nickname,avatar:FC_AVATARS[fcChoice]},stats=fcSnapshot();button.disabled=true;fcStatus("Connecting securely…");
+  try{p.uid=await fcWrite(p,stats);if(view!==fcView)return;fcProfile=p;fcStore();fcLastSignature=fcSignature(p,stats);fcPending=false;fcLeaderboard();}
+  catch(e){if(view!==fcView)return;fcStatus(fcError(e));button.disabled=false;}
+ };
+}
+function fcPoints(p){return fcCategory==="overall"?fcTotal(p):Number(p[fcCategory])||0;}
+function fcRenderRanks(){
+ var target=ge("fcranks");if(!target)return;
+ var rows=fcSort(fcData,fcCategory),my=fcProfile&&fcProfile.uid,rank=0,last=null;
+ if(!rows.length){target.innerHTML='<div class="card"><div class="big">🌱</div><h2>Ready to play!</h2><p>Complete a round to earn your first points.</p></div>';return;}
+ var html='<div class="fc-scoreboard">'+rows.map(function(p,i){var points=fcPoints(p);if(i===0||points!==last)rank=i+1;last=points;var medal=rank===1?"🥇":rank===2?"🥈":rank===3?"🥉":String(rank);var isme=p.id===my;return '<div class="fc-ranking '+(isme?"fc-me":"")+'"><div class="fc-rank">'+medal+'</div><div class="fc-player-avatar">'+esc(p.avatar||"🌟")+'</div><div class="fc-player"><b>'+esc(p.nickname||"Player")+(isme?' <span class="fc-you">YOU</span>':'')+'</b><small>'+fcBound(p.trophies,32)+' trophies</small></div><div class="fc-points">'+points.toLocaleString()+'<small>'+(fcCategory==="trophies"?"badges":"pts")+'</small></div></div>';}).join("")+'</div>';
+ target.innerHTML=html;
+}
+function fcRenderTabs(){var t=ge("fctabs");if(!t)return;t.innerHTML=FC_TABS.map(function(x){return '<button class="fc-tab '+(x[0]===fcCategory?"active":"")+'" data-cat="'+x[0]+'" aria-pressed="'+(x[0]===fcCategory)+'">'+x[1]+'</button>';}).join("");t.querySelectorAll("button").forEach(function(b){b.onclick=function(){fcCategory=b.dataset.cat;fcRenderTabs();fcRenderRanks();};});}
+async function fcLeaderboard(){
+ if(!fcProfile)return fcJoinScreen(false);
+ var view=++fcView,p=Object.assign({},fcProfile),stats=fcSnapshot();
+ app.innerHTML='<h1>🏆 Family Championship</h1><p class="sub">Practise, improve and cheer for each other!</p><div class="fc-hero"><div class="fc-avatar-big">'+esc(p.avatar)+'</div><div><span>Your local achievement points</span><strong>'+fcTotal(stats).toLocaleString()+'</strong><small>Every level: up to 100 points · personal best only</small></div></div><div id="fctabs" class="fc-tabs"></div><div id="fcranks" style="width:100%"><div class="card"><p>Loading the family rankings…</p></div></div><p class="fc-status" id="fcstatus" role="status">Connecting…</p><div class="fc-actions"><button class="btn alt sm" id="fcrefresh">↻ Refresh</button><button class="btn alt sm" id="fcedit">✏️ My profile</button><button class="btn alt sm" id="fcleave">Leave on this device</button></div><button class="btn fc-main" id="fchome">🏠 Back to maths</button><p class="tip">Ties share the same rank. Replaying a level only adds points when your personal best improves.</p>';
+ fcRenderTabs();
+ ge("fchome").onclick=fcBack;ge("fcrefresh").onclick=fcLeaderboard;ge("fcedit").onclick=function(){fcJoinScreen(true);};
+ ge("fcleave").onclick=function(){if(!confirm("Leave the competition on this device? Your existing scores stay on the family board. You can rejoin with your family code."))return;fcProfile=null;fcStore();fcData=[];fcCached=false;fcLastSignature="";fcPending=false;fcBack();};
+ if(fcCached)fcRenderRanks();
+ try{
+  var success=await fcSchedule(false);if(view!==fcView)return;
+  if(!success)throw new Error(fcSyncStatus||"offline");
+  var x=await fcInit(),u=await fcUser(),d=x.d;
+  var snapshot=await fcTimeout(d.getDocsFromServer(d.collection(x.db,"families",p.code,"players")),18000);
+  if(view!==fcView||!fcProfile||fcProfile.code!==p.code)return;
+  fcData=snapshot.docs.map(function(doc){return Object.assign({id:doc.id},doc.data());});fcCached=true;fcProfile.uid=u.uid;fcStore();fcRenderRanks();fcStatus("Updated just now ✓");
+ }catch(e){if(view!==fcView)return;
+  var message=e.message===fcSyncStatus?fcSyncStatus:fcError(e);if(!fcCached)ge("fcranks").innerHTML='<div class="card"><div class="big">☁️</div><h2>Leaderboard unavailable</h2><p>You can still play maths offline.</p></div>';
+  fcStatus((fcCached?"Last loaded rankings · ":"")+message);
+ }
+}
+window.addEventListener("online",function(){if(fcProfile)fcSchedule(false);});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&fcProfile&&fcPending)fcSchedule(false);});
+if(fcProfile)setTimeout(function(){fcSchedule(false);},800);
+
+
+
+/* Compact home leaderboard; refreshes only while the main menu is open. */
+var fcHomeTimer=null;
+function fcHomeMarkup(){
+ if(!fcProfile)return '<button class="fc-launch" id="fcopen"><span class="l">🏆</span><span><b>Family Challenge</b>Join your family competition</span></button>';
+ return '<section class="fc-homecard" aria-label="Family leaderboard"><div class="fc-home-head"><div><span>🏆 FAMILY CHAMPIONSHIP</span><b>Overall rankings</b></div><button class="fc-home-link" id="fcopen">Full leaderboard ›</button></div><div id="fchomeranks" class="fc-home-ranks"><p>Loading rankings…</p></div><div id="fchomeown" class="fc-home-own"><b>⭐ '+fcTotal(fcSnapshot()).toLocaleString()+' points</b><small>Your personal bests</small></div><div id="fchomestatus" class="fc-home-status" role="status">Connecting…</div></section>';
+}
+function fcHomeRows(data,uid){
+ var rows=fcSort(data,"overall"),rank=0,last=null,myRank=null,myPoints=null,result=[];
+ rows.forEach(function(p,i){var points=fcTotal(p);if(i===0||points!==last)rank=i+1;last=points;if(p.id===uid){myRank=rank;myPoints=points;}if(i<3){result.push({rank:rank,player:p,points:points});}});
+ return {rows:result,myRank:myRank,myPoints:myPoints,total:rows.length};
+}
+function fcRenderHome(data,status){
+ var ranks=ge("fchomeranks"),own=ge("fchomeown"),st=ge("fchomestatus");
+ if(!ranks||!own||!st||!fcProfile)return;
+ var summary=fcHomeRows(data,fcProfile.uid);
+ ranks.innerHTML=summary.rows.length?summary.rows.map(function(x){var n=x.rank,m=n===1?"🥇":n===2?"🥈":n===3?"🥉":"#"+n;return '<div class="fc-home-row"><span class="fc-home-medal">'+m+'</span><span class="fc-home-nick">'+esc(x.player.avatar||"🌟")+' '+esc(x.player.nickname||"Player")+(x.player.id===fcProfile.uid?' <small>YOU</small>':'')+'</span><b>'+x.points.toLocaleString()+'</b></div>';}).join(""):'<p>Be the first to earn points!</p>';
+ if(summary.myRank!==null)own.innerHTML='<div><b>⭐ '+summary.myPoints.toLocaleString()+' pts</b><small>Your synced points</small></div><div class="fc-myrank"><b>#'+summary.myRank+'</b><small>of '+summary.total+' players</small></div>';
+ else own.innerHTML='<div><b>⭐ '+fcTotal(fcSnapshot()).toLocaleString()+' pts</b><small>Your local personal bests</small></div>';
+ st.textContent=status;
+}
+async function fcRefreshHome(){
+ clearTimeout(fcHomeTimer);
+ var root=ge("fchomeranks"),p=fcProfile;if(!root||!p)return;
+ function stillHere(){return ge("fchomeranks")===root&&fcProfile&&fcProfile.code===p.code;}
+ if(fcCached)fcRenderHome(fcData,"Last loaded rankings · refreshing…");
+ try{
+  if(!(await fcSchedule(false)))throw new Error(fcSyncStatus||"offline");
+  if(!stillHere())return;
+  var x=await fcInit(),u=await fcUser(),d=x.d;
+  var snapshot=await fcTimeout(d.getDocsFromServer(d.collection(x.db,"families",p.code,"players")),18000);
+  if(!stillHere())return;
+  fcData=snapshot.docs.map(function(s){return Object.assign({id:s.id},s.data());});fcCached=true;fcProfile.uid=u.uid;fcStore();fcRenderHome(fcData,"Updated just now ✓");
+ }catch(e){if(!stillHere())return;
+  if(fcCached)fcRenderHome(fcData,"Last loaded rankings · offline");
+  else{root.innerHTML='<p>Rankings unavailable right now.</p>';ge("fchomestatus").textContent="Keep playing — your local scores are safe.";}
+ }
+ if(stillHere())fcHomeTimer=setTimeout(function(){if(stillHere()&&!document.hidden)fcRefreshHome();else if(stillHere())fcHomeTimer=setTimeout(fcRefreshHome,60000);},60000);
+}
+
 
 home();
 </script>
