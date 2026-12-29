@@ -144,6 +144,14 @@ function gen(t,L){
 }
 function make(m,L){return gen(m==="A"?"+":m==="B"?"-":(Math.random()<.5?"+":"-"),L);}
 function pick(a){return a[r(0,a.length-1)];}
+function shuf(a){
+ var copy=a.slice();
+ for(var i=copy.length-1;i>0;i--){
+  var j=r(0,i),tmp=copy[i];
+  copy[i]=copy[j];copy[j]=tmp;
+ }
+ return copy;
+}
 function nm(){return S.name?", "+esc(S.name):"";}
 /* ---------- screens ---------- */
 function welcome(){
@@ -544,3 +552,4 @@ home();
 </script>
 </body>
 </html>
+
