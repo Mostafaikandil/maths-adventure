@@ -128,22 +128,6 @@ The Parent Area uses a simple maths question as a child-friendly access gate. It
 - Standard practice modules use browser local storage. Optional private online functionality uses an external service and requires an internet connection.
 - Hosted as a static website on GitHub Pages.
 
-### Run locally
-
-Download or clone the repository and open `index.html` in a modern browser. For normal practice, you can also serve the folder with a local HTTP server:
-
-```bash
-python -m http.server 8080
-```
-
-Then visit `http://localhost:8080`.
-
-Optional online functionality may be restricted to the authorised published website.
-
-### Updating the game
-
-Replace `index.html` in the repository and commit the change. GitHub Pages will publish the updated version.
-
 ## Possible future improvements
 
 - Dedicated division exercises.
