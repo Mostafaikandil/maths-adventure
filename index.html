@@ -585,44 +585,104 @@ function fcSnapshot(){
 }
 function fcTotal(p){return FC_FIELDS.slice(0,5).reduce(function(s,k){return s+(Number(p[k])||0);},0);}
 function fcSort(list,key){return list.slice().sort(function(a,b){var av=key==="overall"?fcTotal(a):Number(a[key])||0,bv=key==="overall"?fcTotal(b):Number(b[key])||0;return bv-av||String(a.nickname).localeCompare(String(b.nickname))||String(a.id).localeCompare(String(b.id));});}
-function fcTimeout(p,ms){return new Promise(function(resolve,reject){var t=setTimeout(function(){reject(new Error("connection-timeout"));},ms);p.then(function(v){clearTimeout(t);resolve(v);},function(e){clearTimeout(t);reject(e);});});}
+/* Connection compatibility update. Keep the same Firebase app and saved-game keys. */
+var fcDBPromise=null;
+function fcStep(stage,p,ms){
+ return new Promise(function(resolve,reject){
+  var t=setTimeout(function(){var e=new Error("connection-timeout");e.code="connection-timeout";e.fcStage=stage;reject(e);},ms);
+  Promise.resolve(p).then(function(value){clearTimeout(t);resolve(value);},function(cause){
+   clearTimeout(t);
+   var e=new Error("Firebase connection failed");e.fcStage=stage;
+   e.code=cause&&typeof cause.code==="string"?cause.code:"connection-failed";reject(e);
+  });
+ });
+}
+/* Firebase SDK is hosted beside this page, not imported from a third-party CDN. */
+var fcBundlePromise=null;
+function fcLoadBundle(){
+ if(window.MathsFirebaseSDK&&window.MathsFirebaseSDK.version===fcSDKVersion)return Promise.resolve(window.MathsFirebaseSDK);
+ if(!fcBundlePromise){
+  fcBundlePromise=new Promise(function(resolve,reject){
+   var script=document.createElement("script"),timer;
+   function fail(code){clearTimeout(timer);script.onload=null;script.onerror=null;script.remove();var e=new Error("Firebase SDK load failed");e.code=code;reject(e);}
+   script.src="./firebase-sdk-"+fcSDKVersion+".js";
+   script.async=true;
+   script.onload=function(){clearTimeout(timer);var sdk=window.MathsFirebaseSDK;if(sdk&&sdk.version===fcSDKVersion&&sdk.app&&sdk.auth&&sdk.firestore)resolve(sdk);else fail("sdk-version-mismatch");};
+   script.onerror=function(){fail("sdk-file-unavailable");};
+   timer=setTimeout(function(){fail("sdk-load-timeout");},40000);
+   document.head.appendChild(script);
+  });
+  fcBundlePromise.catch(function(){fcBundlePromise=null;});
+ }
+ return fcBundlePromise;
+}
 async function fcInit(){
  if(fcSDK)return fcSDK;
  if(!fcInitPromise)fcInitPromise=(async function(){
-  var base="https://www.gstatic.com/firebasejs/"+fcSDKVersion+"/";
-  var parts=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
-  var a=parts[0],u=parts[1],d=parts[2],fb=a.getApps().length?a.getApp():a.initializeApp(FC_CONFIG);
-  fcSDK={auth:u.getAuth(fb),db:d.getFirestore(fb),u:u,d:d};return fcSDK;
+  var sdk=await fcLoadBundle(),a=sdk.app,u=sdk.auth,fb=a.getApps().length?a.getApp():a.initializeApp(FC_CONFIG);
+  /* No popup/redirect resolver: anonymous auth does not need an external auth iframe.
+     Firebase migrates existing persisted identities between these storage layers. */
+  var auth=u.initializeAuth(fb,{persistence:[u.indexedDBLocalPersistence,u.browserLocalPersistence,u.browserSessionPersistence]});
+  fcSDK={app:fb,auth:auth,u:u,db:null,d:null};return fcSDK;
  })().catch(function(e){fcInitPromise=null;throw e;});
- return fcTimeout(fcInitPromise,12000);
+ return fcStep("Loading bundled Firebase SDK",fcInitPromise,45000);
 }
-async function fcUser(){
+async function fcDatabase(){
  var x=await fcInit();
- if(!fcAuthPromise)fcAuthPromise=(async function(){
-  await x.auth.authStateReady();
-  if(x.auth.currentUser)return x.auth.currentUser;
-  return (await x.u.signInAnonymously(x.auth)).user;
- })().catch(function(e){fcAuthPromise=null;throw e;});
- return fcTimeout(fcAuthPromise,15000);
+ if(x.db&&x.d)return x;
+ if(!fcDBPromise)fcDBPromise=(async function(){
+  var d=(await fcLoadBundle()).firestore;
+  x.db=d.getFirestore(x.app);x.d=d;return x;
+ })().catch(function(e){fcDBPromise=null;throw e;});
+ return fcStep("Loading Firebase database",fcDBPromise,45000);
+}
+function fcPause(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}
+async function fcUser(onStage){
+ if(onStage)onStage("Loading secure sign-in…");
+ var x=await fcInit();
+ if(onStage)onStage("Restoring your saved player identity…");
+ await fcStep("Restoring saved sign-in",x.auth.authStateReady(),45000);
+ if(x.auth.currentUser)return x.auth.currentUser;
+ if(onStage)onStage("Signing in securely…");
+ if(!fcAuthPromise){
+  fcAuthPromise=(async function(){
+   for(var attempt=0;attempt<2;attempt++){
+    if(x.auth.currentUser)return x.auth.currentUser;
+    try{return (await x.u.signInAnonymously(x.auth)).user;}
+    catch(e){
+     if(attempt===0&&e&&e.code==="auth/network-request-failed"){await fcPause(1200);continue;}
+     throw e;
+    }
+   }
+  })();
+  fcAuthPromise.then(function(){fcAuthPromise=null;},function(){fcAuthPromise=null;});
+ }
+ return fcStep("Anonymous sign-in",fcAuthPromise,60000);
 }
 function fcError(e){
- var c=String(e&&e.code||e&&e.message||"");
- if(c.includes("permission-denied"))return "Access denied. Check the invitation code and that the Firestore rules are published.";
- if(c.includes("operation-not-allowed"))return "Anonymous sign-in is not enabled in Firebase.";
- if(c.includes("invalid-api-key")||c.includes("api-key-not-valid"))return "The Firebase web configuration could not be verified.";
- if(c.includes("unauthorized-domain"))return "This site's address is not authorised for Firebase Authentication.";
- if(c.includes("timeout")||c.includes("unavailable")||c.includes("network")||c.includes("Failed to fetch")||c.includes("dynamically imported"))return "Cannot reach the leaderboard. Check your internet connection and try again. Your game progress is safe.";
- if(c.includes("too-many-requests")||c.includes("resource-exhausted"))return "Firebase is temporarily limiting requests. Please try again later.";
- return "Could not connect to the family leaderboard. Please try again. ("+c.slice(0,100)+")";
+ var code=String(e&&e.code||"connection-failed"),stage=e&&e.fcStage||"Connecting to Firebase";
+ var detail=/^[a-zA-Z0-9/_-]{1,70}$/.test(code)?code:"connection-failed";
+ if(code==="sdk-file-unavailable"||code==="sdk-version-mismatch")return "Firebase SDK file is missing or incorrect. Please tell the game administrator. Your game progress is safe. ("+detail+")";
+ if(code.includes("permission-denied"))return stage+": Access denied. Check the invitation code and Firestore rules.";
+ if(code.includes("operation-not-allowed"))return stage+": Anonymous sign-in is disabled in Firebase.";
+ if(code.includes("invalid-api-key")||code.includes("api-key-not-valid"))return stage+": The Firebase web configuration could not be verified.";
+ if(code.includes("unauthorized-domain")||code.includes("app-not-authorized"))return stage+": This website is not authorised by Firebase.";
+ if(code.includes("too-many-requests")||code.includes("resource-exhausted"))return stage+": Firebase is temporarily limiting requests. Try again later.";
+ if(code.includes("timeout")||code.includes("deadline-exceeded"))return stage+": The connection took too long. Try again; your maths progress is safe. (timeout)";
+ if(code.includes("unavailable")||code.includes("network"))return stage+": Firebase did not respond. Try again; your maths progress is safe. ("+detail+")";
+ return stage+": Could not complete the connection. Try again; your maths progress is safe. ("+detail+")";
 }
 function fcStatus(s){fcSyncStatus=s;var el=document.getElementById("fcstatus");if(el)el.textContent=s;}
-async function fcWrite(profile,stats){
- var u=await fcUser(),x=await fcInit(),d=x.d,ref=d.doc(x.db,"families",profile.code,"players",u.uid);
- await fcTimeout(d.runTransaction(x.db,async function(tx){
+async function fcWrite(profile,stats,onStage){
+ var u=await fcUser(onStage);
+ if(onStage)onStage("Connecting to the family database…");
+ var x=await fcDatabase(),d=x.d,ref=d.doc(x.db,"families",profile.code,"players",u.uid);
+ if(onStage)onStage("Checking the invitation and saving your scores…");
+ await fcStep("Checking invitation and saving player",d.runTransaction(x.db,async function(tx){
   var snap=await tx.get(ref),old=snap.exists()?snap.data():{},payload={nickname:profile.nickname,avatar:profile.avatar,updatedAt:d.serverTimestamp()};
   FC_FIELDS.forEach(function(k){payload[k]=Math.max(Number(old[k])||0,stats[k]);});
   tx.set(ref,payload);
- }),20000);
+ }),60000);
  return u.uid;
 }
 function fcSignature(p,stats){return p.code+"|"+p.nickname+"|"+p.avatar+"|"+JSON.stringify(stats);}
@@ -654,7 +714,7 @@ function fcJoinScreen(edit){
   if(!nickname){fcStatus("Choose a nickname first.");return;}
   if(!/^[0-9a-f]{32}$/.test(code)){fcStatus("Please paste the complete 32-character invitation code.");return;}
   var p={code:code,nickname:nickname,avatar:FC_AVATARS[fcChoice]},stats=fcSnapshot();button.disabled=true;fcStatus("Connecting securely…");
-  try{p.uid=await fcWrite(p,stats);if(view!==fcView)return;fcProfile=p;fcStore();fcLastSignature=fcSignature(p,stats);fcPending=false;fcLeaderboard();}
+  try{p.uid=await fcWrite(p,stats,function(message){if(view===fcView)fcStatus(message);});if(view!==fcView)return;fcProfile=p;fcStore();fcLastSignature=fcSignature(p,stats);fcPending=false;fcLeaderboard();}
   catch(e){if(view!==fcView)return;fcStatus(fcError(e));button.disabled=false;}
  };
 }
@@ -678,8 +738,8 @@ async function fcLeaderboard(){
  try{
   var success=await fcSchedule(false);if(view!==fcView)return;
   if(!success)throw new Error(fcSyncStatus||"offline");
-  var x=await fcInit(),u=await fcUser(),d=x.d;
-  var snapshot=await fcTimeout(d.getDocsFromServer(d.collection(x.db,"families",p.code,"players")),18000);
+  var u=await fcUser(),x=await fcDatabase(),d=x.d;
+  var snapshot=await fcStep("Retrieving family rankings",d.getDocsFromServer(d.collection(x.db,"families",p.code,"players")),45000);
   if(view!==fcView||!fcProfile||fcProfile.code!==p.code)return;
   fcData=snapshot.docs.map(function(doc){return Object.assign({id:doc.id},doc.data());});fcCached=true;fcProfile.uid=u.uid;fcStore();fcRenderRanks();fcStatus("Updated just now ✓");
  }catch(e){if(view!==fcView)return;
@@ -721,13 +781,14 @@ async function fcRefreshHome(){
  try{
   if(!(await fcSchedule(false)))throw new Error(fcSyncStatus||"offline");
   if(!stillHere())return;
-  var x=await fcInit(),u=await fcUser(),d=x.d;
-  var snapshot=await fcTimeout(d.getDocsFromServer(d.collection(x.db,"families",p.code,"players")),18000);
+  var u=await fcUser(),x=await fcDatabase(),d=x.d;
+  var snapshot=await fcStep("Retrieving family rankings",d.getDocsFromServer(d.collection(x.db,"families",p.code,"players")),45000);
   if(!stillHere())return;
   fcData=snapshot.docs.map(function(s){return Object.assign({id:s.id},s.data());});fcCached=true;fcProfile.uid=u.uid;fcStore();fcRenderHome(fcData,"Updated just now ✓");
  }catch(e){if(!stillHere())return;
-  if(fcCached)fcRenderHome(fcData,"Last loaded rankings · offline");
-  else{root.innerHTML='<p>Rankings unavailable right now.</p>';ge("fchomestatus").textContent="Keep playing — your local scores are safe.";}
+  var message=e.message===fcSyncStatus?fcSyncStatus:fcError(e);
+  if(fcCached)fcRenderHome(fcData,"Last loaded rankings · "+message);
+  else{root.innerHTML='<p>Rankings unavailable right now.</p>';ge("fchomestatus").textContent=message;}
  }
  if(stillHere())fcHomeTimer=setTimeout(function(){if(stillHere()&&!document.hidden)fcRefreshHome();else if(stillHere())fcHomeTimer=setTimeout(fcRefreshHome,60000);},60000);
 }
@@ -737,4 +798,5 @@ home();
 </script>
 </body>
 </html>
+
 
